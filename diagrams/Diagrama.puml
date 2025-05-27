@@ -1,0 +1,131 @@
+@startuml
+
+class Piece{
+    +MovementType
+    +Player
+    +name
+    +color
+    +position
+    +range
+    +move()
+}
+
+
+interface MovementType{
+    +move()
+    -canMove()
+    -possibleMoves()
+}
+
+class MoveValidator{
+}
+
+interface Turn{
+    +nextTurn()
+}
+
+ class MovKnight implements MovementType
+ class Straight implements MovementType{}
+ class Diagonal implements MovementType{}
+
+ Enum ArrivingType{
+    JUMP
+    STRAIGHT
+    }
+
+class Board{
+    + boardSize
+}
+
+class BoardSize {
+    value : int
+}
+
+class InitialConfiguration{
+   +Player
+   +PiecePosition
+   +Board
+}
+
+enum Color{
+    WHITE
+    BLACK
+}
+
+class Game{
+    +GameState
+    +players
+    +table
+    +turn
+    +pieces
+    +rules
+    +play()
+
+}
+
+interface Result<T>{
+     +isSuccess()
+}
+
+class Success<T> implements Result<T>{
+     -value
+     +getValue()
+}
+
+class Failure<T> implements Result<T>{
+     -message
+     +getMessage(message)
+}
+
+class GameState{
+    +currentPlayer
+    +winner
+    +isFinished()
+}
+
+class Position{
+    + x
+    + y
+    +isValid()
+}
+
+interface WinCondition extends FinishGameCondition{
+    +isMet()
+}
+
+class  Checkmate implements WinCondition{
+    +isMet()
+}
+
+class Promotion implements Rules{
+    +promote()
+}
+
+interface FinishGameCondition extends Rules{
+    +isMet()
+}
+
+class Stalemate implements FinishGameCondition{
+    +isMet()
+}
+class Tables implements FinishGameCondition{
+    + isMet()
+}
+
+
+Piece -l-> MovementType
+Color -l-> Piece
+InitialConfiguration -l-> Player
+InitialConfiguration -r-> Board
+Game -d-> Color
+Game -d-> Board
+Game -d-> InitialConfiguration
+Game -d-> Piece
+Game -d-> GameState
+Game -d-> Rules
+Position -l-> Piece
+Game -> Turn
+
+}
+
+@enduml
