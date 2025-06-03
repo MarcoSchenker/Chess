@@ -9,7 +9,7 @@ import edu.austral.dissis.chess.engine.validators.Validator
 
 class AndValidator(val validators: List<Validator>) : Validator {
     override fun validate(movement: Movement, game: Game): Result {
-        // Chequeo si todos los validadores devuelven un resultado válido
+        // Chequeo si todos los validat9ors devuelven un resultado válido
         return if (validators.all { it.validate(movement, game) is Valid }) Valid()
         else {
             Failure("Movement does not satisfy all validators")

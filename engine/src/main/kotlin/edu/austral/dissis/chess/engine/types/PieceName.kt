@@ -1,11 +1,12 @@
 package edu.austral.dissis.chess.engine.types
 
-enum class PieceName {
+enum class PieceName : PieceType {
     PAWN,
     ROOK,
     KNIGHT,
     BISHOP,
     QUEEN,
     KING,
-    // Otras piezas que se puedan agregar en el futuro
+    ARCHBISHOP,
+    CHANCELLOR,
 }

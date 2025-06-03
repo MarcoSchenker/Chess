@@ -3,7 +3,7 @@ package edu.austral.dissis.chess.engine.turns
 import edu.austral.dissis.chess.engine.types.PlayerColor
 
 class ClassicChessTurn(var currentTurn: PlayerColor = PlayerColor.WHITE) : Turn {
-    override fun getCurrentTurn(): PlayerColor {
+    override fun currentColorTurn(): PlayerColor {
         return (currentTurn)
     }
 
@@ -14,5 +14,9 @@ class ClassicChessTurn(var currentTurn: PlayerColor = PlayerColor.WHITE) : Turn 
             PlayerColor.WHITE
         }
         return (ClassicChessTurn(currentTurn))
+    }
+
+    override fun undo(): Turn {
+        return next() // In classic chess, undoing a turn is the same as going to the next turn
     }
 }

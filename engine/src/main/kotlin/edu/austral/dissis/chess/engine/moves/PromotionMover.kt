@@ -20,8 +20,9 @@ class PromotionMover(val newPieceType: PieceName, val newValidators: AndValidato
         val oldPawn = game.board.getPieceAt(movement.to) ?: throw NoSuchElementException("No piece found")
         val newPiece = Piece(oldPawn.color, newPieceType, oldPawn.amountOfMoves)
         val newBoard = game.board.setPieceAt(Movement(movement.from, movement.to, game.board), newPiece)
-        val newBoardWithoutMiddlePiece = newBoard.removePiece(calculateMiddleSquare(movement))
-        return game.copy(newBoardWithoutMiddlePiece, game.turn,
-            game.pieceMovementsValidators - oldPawn + (newPiece to newValidators))
+//        val newBoardWithoutMiddlePiece = newBoard.removePiece(calculateMiddleSquare(movement))
+//        return game.copy(newBoardWithoutMiddlePiece, game.turn,
+//            game.pieceMovementsValidators - oldPawn + (newPiece to newValidators))
+        return game // No terminado por ahora
     }
 }

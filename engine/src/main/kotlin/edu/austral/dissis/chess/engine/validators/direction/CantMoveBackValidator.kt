@@ -16,6 +16,7 @@ class CantMoveBackValidator : Validator {
         else Failure("You can't move back, this piece can only move forward")
     }
 
+
     private fun movesUp(movement: Movement) = movement.from.row.value > movement.to.row.value
 
     private fun movesDown(movement: Movement) = movement.from.row.value < movement.to.row.value

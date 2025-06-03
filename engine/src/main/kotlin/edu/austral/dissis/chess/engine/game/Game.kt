@@ -2,28 +2,60 @@ package edu.austral.dissis.chess.engine.game
 
 import edu.austral.dissis.chess.engine.board.Board
 import edu.austral.dissis.chess.engine.board.Piece
+import edu.austral.dissis.chess.engine.game.result.FinishedGame
 import edu.austral.dissis.chess.engine.game.result.GameResult
+import edu.austral.dissis.chess.engine.game.result.NextMoveResult
+import edu.austral.dissis.chess.engine.game.result.SameMoveResult
 import edu.austral.dissis.chess.engine.moves.Movement
 import edu.austral.dissis.chess.engine.moves.Mover
+import edu.austral.dissis.chess.engine.result.Failure
 import edu.austral.dissis.chess.engine.turns.Turn
 import edu.austral.dissis.chess.engine.types.PlayerColor
 import edu.austral.dissis.chess.engine.validators.Validator
+import edu.austral.dissis.chess.engine.validators.ending.EndGameValidator
 
 class Game(
     val board : Board,
     val turn: Turn,
-    val rulesValidators : List<Validator>,
+    val globalValidators : List<Validator>,
     val pieceMovementsValidators : Map<Piece, Validator>,
-    val endGameValidators: List<Validator>,
+    val endGameValidators: List<EndGameValidator>,
     val movers : List<Mover>
 ) {
-    private var turnNumber : Int = 0
     fun move(movement: Movement): GameResult {
-        TODO("Implement the move logic")
+        // Check if the game is already over
+        if (endGameValidators.any { it.validate(movement, this) is FinishedGame }) {
+            return FinishedGame(turn.oppositeColor())
+        }
+
+        // Validate the move using global validators
+        for (validator in globalValidators) {
+            val result = validator.validate(movement, this)
+            if (result is Failure) {
+                return SameMoveResult(result.message)
+            }
+        }
+
+        // Ejecución del movimiento con su respectivo mover
+        for (mover in movers) {
+            if (mover.canExecuteMove(this, movement)) {
+                val newGame = mover.move(this, movement)
+
+                // Check si ya se termino
+                if (newGame.endGameValidators.any { it.validate(movement, newGame) is FinishedGame }) {
+                    return FinishedGame(newGame.turn.oppositeColor())
+                    // Tengo que poner el opposite porque el Mover ya me hace el switch turn
+                }
+
+                return NextMoveResult(newGame)
+            }
+        }
+
+        return SameMoveResult("No valid mover found for this move")
     }
 
     fun getCurrentTurn(): PlayerColor {
-        return turn.getCurrentTurn()
+        return turn.currentColorTurn()
     }
     fun switchTurn(): Turn {
         return turn.next()
@@ -31,14 +63,14 @@ class Game(
     fun copy(board: Board, turn: Turn, newPieceRules: Map<Piece, Validator>): Game = Game(
         board,
         turn,
-        rulesValidators,
+        globalValidators,
         newPieceRules,
         endGameValidators,
         movers
     )
 
     fun newPiecesValidatorMap(newBoard: Board, movement: Movement): Map<Piece, Validator> {
-        val oldPiece = board.getPieceAt(movement.from) ?: error("No piece found at the source position")
+        val oldPiece = board.getPieceAt(movement.from) ?: error("No piece found at the from position")
         val newPiece = newBoard.getPieceAt(movement.to)
         val newPieceMovementsValidators = pieceMovementsValidators.toMutableMap()
         if (newPiece != null) {

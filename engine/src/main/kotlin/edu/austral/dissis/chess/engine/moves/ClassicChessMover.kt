@@ -4,10 +4,11 @@ import edu.austral.dissis.chess.engine.game.Game
 
 class ClassicChessMover : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {
-        TODO("Not yet implemented")
+        return game.board.getPieceAt(movement.from) != null
     }
 
     override fun move(game: Game, movement: Movement): Game {
-        TODO("Not yet implemented")
+        val newBoard = game.board.move(movement)
+        return game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement))
     }
 }

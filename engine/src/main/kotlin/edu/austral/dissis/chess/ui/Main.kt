@@ -1,5 +1,8 @@
 package edu.austral.dissis.chess.ui
 
+import edu.austral.dissis.chess.engine.classic.ClassicChessBoardFactory
+import edu.austral.dissis.chess.engine.classic.ClassicChessRules
+import edu.austral.dissis.chess.engine.classic.ClassicGameFactory
 import edu.austral.dissis.chess.gui.CachedImageResolver
 import edu.austral.dissis.chess.gui.DefaultImageResolver
 import edu.austral.dissis.chess.gui.GameView
@@ -16,7 +19,11 @@ fun main() {
 }
 
 class ChessGameApplication : Application() {
-    private val gameEngine = SimpleGameEngine()
+    private val classicChessRules = ClassicChessRules()
+    private val classicChessBoardFactory = ClassicChessBoardFactory()
+    private val gameFactory = ClassicGameFactory(classicChessBoardFactory, classicChessRules)
+
+    private val gameEngine = ClassicChessEngine()
     private val imageResolver = CachedImageResolver(DefaultImageResolver())
 
     companion object {
