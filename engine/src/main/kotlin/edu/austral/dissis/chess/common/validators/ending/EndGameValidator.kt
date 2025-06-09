@@ -1,4 +1,4 @@
-package edu.austral.dissis.chess.engine.validators.ending
+package edu.austral.dissis.chess.common.validators.ending
 
 import edu.austral.dissis.chess.common.game.Game
 import edu.austral.dissis.chess.common.game.result.GameResult

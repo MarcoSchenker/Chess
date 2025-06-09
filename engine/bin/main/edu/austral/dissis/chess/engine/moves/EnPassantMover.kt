@@ -18,12 +18,12 @@ class EnPassantMover : Mover {    override fun canExecuteMove(game: Game, moveme
         // Check if there's a pawn to capture via en passant
         val capturedPawnPosition = Position(movement.to.col, movement.from.row)
         val capturedPawn = game.board.getPieceAt(capturedPawnPosition) ?: return false
-
-        return capturedPawn.type == PieceName.PAWN &&
+    return capturedPawn.type == PieceName.PAWN &&
                 capturedPawn.color != fromPiece.color &&
-                game.moveHistory.getMoveCount(capturedPawn.id) == 1 &&
-                game.moveHistory.wasLastMoveTwoSquarePawnMove(capturedPawn.id)
-    }    override fun move(game: Game, movement: Movement): Game {
+                game.moveHistory.wasLastMoveTwoSquarePawnMove(capturedPawn.id) &&
+                game.moveHistory.wasLastMoveInGame(capturedPawn.id)
+    }
+    override fun move(game: Game, movement: Movement): Game {
         // Get position of the pawn to be captured
         val capturedPawnPosition = Position(movement.to.col, movement.from.row)
         val movingPiece = game.board.getPieceAt(movement.from) ?: error("No moving piece found")
@@ -31,12 +31,11 @@ class EnPassantMover : Mover {    override fun canExecuteMove(game: Game, moveme
         val newMoveHistory = game.moveHistory.copy()
         newMoveHistory.addMove(movingPiece.id, movement)
 
+        val newBoard = game.board.move(movement)
         // Remove the captured pawn
-        val boardWithoutCapturedPawn = game.board.removePiece(capturedPawnPosition)
+        val boardWithoutCapturedPawn = newBoard.removePiece(capturedPawnPosition)
 
-        // Then move the capturing pawn
-        val newBoard = boardWithoutCapturedPawn.move(movement)
 
-        return game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement), newMoveHistory)
+        return game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(boardWithoutCapturedPawn, movement), newMoveHistory)
     }
 }

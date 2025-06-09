@@ -44,15 +44,13 @@ class ClassicChessRules : RulesFactory {
                                 StepValidator(1),
                                 InsideBoardValidator()
                             )
-                        ),
-                        AndValidator(
+                        ),                        AndValidator(
                             listOf(
                                 DiagonalValidator(),
                                 StepValidator(1),
                                 InsideBoardValidator(),
-                                NotEatingSameColorValidator(),
                                 CantMoveBackValidator(),
-                                EatingValidator()
+                                EnPassantValidator()
                             )
                         ),
                         AndValidator(
@@ -62,7 +60,7 @@ class ClassicChessRules : RulesFactory {
                                 InsideBoardValidator(),
                                 NotEatingSameColorValidator(),
                                 CantMoveBackValidator(),
-                                EnPassantValidator()
+                                EatingValidator()
                             )
                         )
                     )

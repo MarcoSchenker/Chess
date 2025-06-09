@@ -8,6 +8,7 @@ import edu.austral.dissis.chess.common.game.result.NextMoveResult
 import edu.austral.dissis.chess.common.moves.Movement
 import edu.austral.dissis.chess.common.result.Valid
 import edu.austral.dissis.chess.common.types.PlayerColor
+import edu.austral.dissis.chess.common.validators.ending.EndGameValidator
 import edu.austral.dissis.chess.engine.validators.moves.CheckValidator
 
 class CheckMateValidator : EndGameValidator {

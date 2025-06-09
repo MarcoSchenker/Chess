@@ -12,7 +12,7 @@ import edu.austral.dissis.chess.common.result.Failure
 import edu.austral.dissis.chess.common.turns.Turn
 import edu.austral.dissis.chess.common.types.PlayerColor
 import edu.austral.dissis.chess.common.validators.Validator
-import edu.austral.dissis.chess.engine.validators.ending.EndGameValidator
+import edu.austral.dissis.chess.common.validators.ending.EndGameValidator
 
 class Game(
     val board : Board,
