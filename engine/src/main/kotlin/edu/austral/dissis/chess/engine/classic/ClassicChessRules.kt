@@ -22,28 +22,25 @@ class ClassicChessRules : RulesFactory {
             PieceName.KING -> kingRules()
             else -> throw IllegalArgumentException("Unknown piece name: $name")
         }
-    }
-    fun pawnRules(): AndValidator {
+    }    fun pawnRules(): AndValidator {
         return AndValidator(
             listOf(
                 OrValidator(
-                    listOf(
-                        AndValidator(
+                    listOf(                        AndValidator(
                             listOf(
                                 VerticalValidator(),
                                 VerticalObstacleValidator(),
                                 CantMoveBackValidator(),
-                                NotEatingSameColorValidator(),
+                                EmptySquareValidator(),
                                 StepDependingOfAmountOfMovesValidator(0, 2, PieceName.PAWN),
                                 InsideBoardValidator()
                             )
-                        ),
-                        AndValidator(
+                        ),                        AndValidator(
                             listOf(
                                 VerticalValidator(),
                                 VerticalObstacleValidator(),
-                                NotEatingSameColorValidator(),
                                 CantMoveBackValidator(),
+                                EmptySquareValidator(),
                                 StepValidator(1),
                                 InsideBoardValidator()
                             )
@@ -178,8 +175,7 @@ class ClassicChessRules : RulesFactory {
         return AndValidator(
             listOf(
                 OrValidator(
-                    listOf(
-                        AndValidator(
+                    listOf(                        AndValidator(
                             listOf(
                                 StepValidator(1),
                                 VerticalValidator(),
@@ -187,8 +183,7 @@ class ClassicChessRules : RulesFactory {
                                 NotEatingSameColorValidator(),
                                 InsideBoardValidator()
                             )
-                        ),
-                        AndValidator(
+                        ),                        AndValidator(
                             listOf(
                                 StepValidator(1),
                                 HorizontalValidator(),
@@ -196,8 +191,7 @@ class ClassicChessRules : RulesFactory {
                                 NotEatingSameColorValidator(),
                                 InsideBoardValidator()
                             )
-                        ),
-                        AndValidator(
+                        ),                        AndValidator(
                             listOf(
                                 StepValidator(1),
                                 DiagonalValidator(),

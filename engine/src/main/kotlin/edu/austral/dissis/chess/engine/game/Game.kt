@@ -20,7 +20,8 @@ class Game(
     val globalValidators : List<Validator>,
     val pieceMovementsValidators : Map<Piece, Validator>,
     val endGameValidators: List<EndGameValidator>,
-    val movers : List<Mover>
+    val movers : List<Mover>,
+    val moveHistory: MoveHistory = MoveHistory()
 ) {
     fun move(movement: Movement): GameResult {
         // Check if the game is already over
@@ -59,14 +60,14 @@ class Game(
     }
     fun switchTurn(): Turn {
         return turn.next()
-    }
-    fun copy(board: Board, turn: Turn, newPieceRules: Map<Piece, Validator>): Game = Game(
+    }    fun copy(board: Board, turn: Turn, newPieceRules: Map<Piece, Validator>, newMoveHistory: MoveHistory = moveHistory): Game = Game(
         board,
         turn,
         globalValidators,
         newPieceRules,
         endGameValidators,
-        movers
+        movers,
+        newMoveHistory
     )
 
     fun newPiecesValidatorMap(newBoard: Board, movement: Movement): Map<Piece, Validator> {

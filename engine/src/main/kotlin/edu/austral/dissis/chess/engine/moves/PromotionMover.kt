@@ -2,6 +2,7 @@ package edu.austral.dissis.chess.engine.moves
 
 import edu.austral.dissis.chess.engine.board.Piece
 import edu.austral.dissis.chess.engine.game.Game
+import edu.austral.dissis.chess.engine.game.MoveHistory
 import edu.austral.dissis.chess.engine.result.Valid
 import edu.austral.dissis.chess.engine.types.PieceName
 import edu.austral.dissis.chess.engine.validators.moves.PawnPromotionValidator
@@ -10,19 +11,18 @@ import edu.austral.dissis.chess.engine.validators.operators.AndValidator
 class PromotionMover(val newPieceType: PieceName, val newValidators: AndValidator) : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {
         return PawnPromotionValidator().validate(movement, game) is Valid
-    }
-
-    override fun move(game: Game, movement: Movement): Game {
-        return promotePawn(movement, game)
-    }
-
-    private fun promotePawn(movement: Movement, game: Game): Game {
-        val oldPawn = game.board.getPieceAt(movement.to) ?: throw NoSuchElementException("No piece found")
-        val newPiece = Piece(oldPawn.color, newPieceType, oldPawn.amountOfMoves)
-        val newBoard = game.board.setPieceAt(Movement(movement.from, movement.to, game.board), newPiece)
-//        val newBoardWithoutMiddlePiece = newBoard.removePiece(calculateMiddleSquare(movement))
-//        return game.copy(newBoardWithoutMiddlePiece, game.turn,
-//            game.pieceMovementsValidators - oldPawn + (newPiece to newValidators))
-        return game // No terminado por ahora
+    }    override fun move(game: Game, movement: Movement): Game {
+        val movingPiece = game.board.getPieceAt(movement.from) ?: error("No moving piece found")
+        val newMoveHistory = game.moveHistory.copy()
+        newMoveHistory.addMove(movingPiece.id, movement)
+        
+        return promotePawn(movement, game, newMoveHistory)
+    }    private fun promotePawn(movement: Movement, game: Game, newMoveHistory: MoveHistory): Game {
+        val oldPawn = game.board.getPieceAt(movement.from) ?: throw NoSuchElementException("No piece found")
+        val newPiece = Piece(oldPawn.color, newPieceType, oldPawn.id)
+        // Move the pawn to destination, then replace it with the promoted piece
+        val boardAfterMove = game.board.move(movement)
+        val newBoard = boardAfterMove.removePiece(movement.to).addPiece(movement.to, newPiece)
+        return game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement), newMoveHistory)
     }
 }

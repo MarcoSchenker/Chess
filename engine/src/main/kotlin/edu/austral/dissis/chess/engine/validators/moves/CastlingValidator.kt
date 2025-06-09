@@ -17,11 +17,10 @@ class CastlingValidator : Validator {
 
         // Check if it's a king
         if (fromPiece.type != PieceName.KING) {
-            return Failure("Castling can only be performed with a king")
-        }
+            return Failure("Castling can only be performed with a king")        }
 
         // Check if king has moved
-        if (fromPiece.hasMoved()) {
+        if (game.moveHistory.hasPieceMoved(fromPiece.id)) {
             return Failure("King has already moved")
         }
 
@@ -45,10 +44,8 @@ class CastlingValidator : Validator {
         val rookPiece = board.getPieceAt(rookPos)
         if (rookPiece == null || rookPiece.type != PieceName.ROOK) {
             return Failure("No rook found for castling")
-        }
-
-        // Check if rook has moved
-        if (rookPiece.hasMoved()) {
+        }        // Check if rook has moved
+        if (game.moveHistory.hasPieceMoved(rookPiece.id)) {
             return Failure("Rook has already moved")
         }
 

@@ -4,6 +4,7 @@ import edu.austral.dissis.chess.engine.board.Board
 import edu.austral.dissis.chess.engine.board.Piece
 import edu.austral.dissis.chess.engine.factory.GameFactory
 import edu.austral.dissis.chess.engine.game.Game
+import edu.austral.dissis.chess.engine.game.MoveHistory
 import edu.austral.dissis.chess.engine.moves.CastlingMover
 import edu.austral.dissis.chess.engine.moves.ClassicChessMover
 import edu.austral.dissis.chess.engine.moves.EnPassantMover
@@ -32,9 +33,8 @@ class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
         val endGameConditions = listOf(CheckMateValidator())
         val movers = listOf(CastlingMover(), PromotionMover(PieceName.QUEEN, classicChessRules.queenRules()),
                             ClassicChessMover(), EnPassantMover())
-        return Game(board, turnTupe, classicValidations, pieceRules, endGameConditions, movers
-
-        )
+        val moveHistory = MoveHistory()
+        return Game(board, turnTupe, classicValidations, pieceRules, endGameConditions, movers, moveHistory)
     }
 
     override fun assignRules(board: Board): Map<Piece, AndValidator> {

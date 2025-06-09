@@ -19,13 +19,13 @@ class ClassicChessEngine : GameEngine {
     private val classicChessBoardFactory = ClassicChessBoardFactory()
     private val gameFactory = ClassicGameFactory(classicChessBoardFactory, classicChessRules)
     private var game: Game = gameFactory.createGame()
+    private val chessGameAdapter = ChessGameAdapter()
 
-    private var gameState: GameState
+    private lateinit var gameState: GameState
     private var pastStates: List<GameState> = emptyList()
     private var undoneStates: List<GameState> = emptyList()
-
     init {
-        val pieces = getChessPiecesFromGame()
+        val pieces: List<ChessPiece> = chessGameAdapter.convertPieces(game)
         gameState = GameState(PlayerColor.WHITE, pieces)
     }
 
@@ -52,12 +52,11 @@ class ClassicChessEngine : GameEngine {
 
         val result = game.move(movement)
 
-        return when (result) {
-            is NextMoveResult -> {
+        return when (result) {            is NextMoveResult -> {
                 game = result.newGameResult
 
                 val newCurrentPlayer = if (currentPlayer == PlayerColor.WHITE) PlayerColor.BLACK else PlayerColor.WHITE
-                val newPieces = getChessPiecesFromGame()
+                val newPieces = chessGameAdapter.convertPieces(game)
 
 
                 pastStates = pastStates + gameState
@@ -74,12 +73,9 @@ class ClassicChessEngine : GameEngine {
             is SameMoveResult -> InvalidMove(result.error)
             else -> InvalidMove("Unknown error occurred")
         }
-    }
-
-    override fun init(): InitialState {
-        return InitialState(
+    }    override fun init(): InitialState {        return InitialState(
             BoardSize(8, 8),
-            getChessPiecesFromGame(),
+            chessGameAdapter.convertPieces(game),
             PlayerColor.WHITE
         )
     }
@@ -116,28 +112,6 @@ class ClassicChessEngine : GameEngine {
             gameState.currentPlayer,
             getUndoState()
         )
-    }
-
-    private fun getUndoState(): UndoState {
-        return UndoState(pastStates.isNotEmpty(), undoneStates.isNotEmpty())
-    }
-
-    private fun getChessPiecesFromGame(): List<ChessPiece> {
-        val pieces = mutableListOf<ChessPiece>()
-
-        game.board.getAllOccupiedPositions().forEach { position ->
-            val piece = game.board.getPieceAt(position)
-            if (piece != null) {
-                val pieceType = piece.type.toString().lowercase()
-                val pieceColor = if (piece.color == EnginePlayerColor.WHITE) PlayerColor.WHITE else PlayerColor.BLACK
-
-                val uniqueId = "${pieceColor.toString().lowercase()}_${pieceType}_${position.col.value}_${position.row.value}"
-                val uiPosition = Position(position.row.value, position.col.value)
-
-                pieces.add(ChessPiece(uniqueId, pieceColor, uiPosition, pieceType))
-            }
-        }
-
-        return pieces
-    }
+    }    private fun getUndoState(): UndoState {
+        return UndoState(pastStates.isNotEmpty(), undoneStates.isNotEmpty())    }
 }

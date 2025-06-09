@@ -32,11 +32,11 @@ class EnPassantValidator : Validator {
 
         // The piece must be a pawn of the opposite color
         if (adjacentPiece.type != PieceName.PAWN || adjacentPiece.color == fromPiece.color) {
-            return Failure("Adjacent piece must be an opponent's pawn")
-        }
+            return Failure("Adjacent piece must be an opponent's pawn")        }
 
-        // The pawn must have just moved (has exactly 1 move)
-        if (adjacentPiece.amountOfMoves != 1) return Failure("En passant only works on a pawn's first move of 2 squares")
+        // The pawn must have just moved and it must be a 2-square move
+        if (game.moveHistory.getMoveCount(adjacentPiece.id) != 1) return Failure("En passant only works on a pawn's first move")
+        if (!game.moveHistory.wasLastMoveTwoSquarePawnMove(adjacentPiece.id)) return Failure("En passant only works on a pawn's first move of 2 squares")
 
         return Valid()
     }

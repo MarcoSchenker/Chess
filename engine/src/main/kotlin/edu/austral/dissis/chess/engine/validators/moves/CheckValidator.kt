@@ -19,14 +19,12 @@ class CheckValidator : Validator {
         } else {
             Valid()
         }
-    }
-
-    private fun isInCheck(movement: Movement, game: Game): Boolean {
+    }    private fun isInCheck(movement: Movement, game: Game): Boolean {
         val board = movement.board
         val piece = board.getPieceAt(movement.from) ?: return false
         val pieceColor = piece.color
         // Make the movement and validate for check
-        val newBoard = board.setPieceAt(movement, piece)
+        val newBoard = board.move(movement)
         return isCheck(newBoard, pieceColor, game)
     }
 

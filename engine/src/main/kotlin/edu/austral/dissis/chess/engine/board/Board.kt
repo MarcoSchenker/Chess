@@ -37,12 +37,9 @@ class Board(val rows: Row, val columns: Column, val pieces: Map<Position, Piece>
             }
         }
         return positions
-    }
-
-    fun move(movement: Movement): Board {
+    }    fun move(movement: Movement): Board {
         val piece = getPieceAt(movement.from) ?: throw NoSuchElementException("No piece found")
-        val newPiece = piece.move()
-        val newPositions = pieces - movement.from + (movement.to to newPiece)
+        val newPositions = pieces - movement.from + (movement.to to piece)
         return Board(rows, columns, newPositions)
     }
 }

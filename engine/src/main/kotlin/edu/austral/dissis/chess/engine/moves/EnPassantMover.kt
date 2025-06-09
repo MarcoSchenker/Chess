@@ -4,8 +4,7 @@ import edu.austral.dissis.chess.engine.board.Position
 import edu.austral.dissis.chess.engine.game.Game
 import edu.austral.dissis.chess.engine.types.PieceName
 
-class EnPassantMover : Mover {
-    override fun canExecuteMove(game: Game, movement: Movement): Boolean {
+class EnPassantMover : Mover {    override fun canExecuteMove(game: Game, movement: Movement): Boolean {
         val fromPiece = game.board.getPieceAt(movement.from) ?: return false
         if (fromPiece.type != PieceName.PAWN) return false
 
@@ -20,26 +19,22 @@ class EnPassantMover : Mover {
 
         return capturedPawn.type == PieceName.PAWN &&
                 capturedPawn.color != fromPiece.color &&
-                capturedPawn.amountOfMoves == 1
-    }
-
-    override fun move(game: Game, movement: Movement): Game {
+                game.moveHistory.getMoveCount(capturedPawn.id) == 1 &&
+                game.moveHistory.wasLastMoveTwoSquarePawnMove(capturedPawn.id)
+    }    override fun move(game: Game, movement: Movement): Game {
         // Get position of the pawn to be captured
         val capturedPawnPosition = Position(movement.to.col, movement.from.row)
+        val movingPiece = game.board.getPieceAt(movement.from) ?: error("No moving piece found")
+
+        val newMoveHistory = game.moveHistory.copy()
+        newMoveHistory.addMove(movingPiece.id, movement)
 
         // Remove the captured pawn
         val boardWithoutCapturedPawn = game.board.removePiece(capturedPawnPosition)
 
         // Then move the capturing pawn
-        val movedPiece = game.board.getPieceAt(movement.from)?.move()
-        val newBoard = if (movedPiece != null) {
-            boardWithoutCapturedPawn
-                .removePiece(movement.from)
-                .addPiece(movement.to, movedPiece)
-        } else {
-            boardWithoutCapturedPawn
-        }
+        val newBoard = boardWithoutCapturedPawn.move(movement)
 
-        return game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement))
+        return game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement), newMoveHistory)
     }
 }

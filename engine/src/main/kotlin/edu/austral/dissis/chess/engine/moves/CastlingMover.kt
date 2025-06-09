@@ -18,50 +18,54 @@ class CastlingMover : Mover {
         }
         // long castling
         return longCastlingGame(movement, game)
-    }
-
-    private fun longCastlingGame(
+    }    private fun longCastlingGame(
         movement: Movement,
         game: Game
     ): Game {
         val rookPosition = Position((movement.from.col - Column(4)), movement.from.row)
+        val king = game.board.getPieceAt(movement.from) ?: error("No king found")
+        val rook = game.board.getPieceAt(rookPosition) ?: error("No rook found")
+        
+        val newMoveHistory = game.moveHistory.copy()
+        newMoveHistory.addMove(king.id, movement)
+        
         var newBoard = game.board.move(movement)
-        var newGame = game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement))
-        newBoard = newBoard.move(
-            Movement(
-                rookPosition,
-                Position((movement.from.col - Column(1)), movement.from.row),
-                newGame.board
-            )
+        var newGame = game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement), newMoveHistory)
+        
+        val rookMovement = Movement(
+            rookPosition,
+            Position((movement.from.col - Column(1)), movement.from.row),
+            newGame.board
         )
+        newGame.moveHistory.addMove(rook.id, rookMovement)
+        newBoard = newBoard.move(rookMovement)
         newGame = newGame.copy(
-            newBoard, newGame.turn, newGame.newPiecesValidatorMap(
-                newBoard,
-                Movement(rookPosition, Position((movement.from.col - Column(1)), movement.from.row), newGame.board)
-            )
+            newBoard, newGame.turn, newGame.newPiecesValidatorMap(newBoard, rookMovement), newGame.moveHistory
         )
         return newGame
-    }
-
-    private fun shortCastlingGame(
+    }    private fun shortCastlingGame(
         movement: Movement,
         game: Game
     ): Game {
         val rookPosition = Position((movement.from.col + Column(3)), movement.from.row)
+        val king = game.board.getPieceAt(movement.from) ?: error("No king found")
+        val rook = game.board.getPieceAt(rookPosition) ?: error("No rook found")
+        
+        val newMoveHistory = game.moveHistory.copy()
+        newMoveHistory.addMove(king.id, movement)
+        
         var newBoard = game.board.move(movement)
-        var newGame = game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement))
-        newBoard = newBoard.move(
-            Movement(
-                rookPosition,
-                Position((movement.from.col + Column(1)), movement.from.row),
-                game.board
-            )
+        var newGame = game.copy(newBoard, game.switchTurn(), game.newPiecesValidatorMap(newBoard, movement), newMoveHistory)
+        
+        val rookMovement = Movement(
+            rookPosition,
+            Position((movement.from.col + Column(1)), movement.from.row),
+            game.board
         )
+        newGame.moveHistory.addMove(rook.id, rookMovement)
+        newBoard = newBoard.move(rookMovement)
         newGame = newGame.copy(
-            newBoard, newGame.turn, newGame.newPiecesValidatorMap(
-                newBoard,
-                Movement(rookPosition, Position((movement.from.col + Column(1)), movement.from.row), newGame.board)
-            )
+            newBoard, newGame.turn, newGame.newPiecesValidatorMap(newBoard, rookMovement), newGame.moveHistory
         )
         return newGame
     }

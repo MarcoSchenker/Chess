@@ -6,5 +6,5 @@ import edu.austral.dissis.chess.engine.types.PieceType
 import edu.austral.dissis.chess.engine.types.PlayerColor
 
 interface PieceFactory {
-    fun createPiece(name: PieceType, color: PlayerColor): Piece
+    fun createPiece(name: PieceType, color: PlayerColor, id: String): Piece
 }
