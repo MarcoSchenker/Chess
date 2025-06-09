@@ -1,8 +1,8 @@
 package edu.austral.dissis.chess.engine.classic
 
-import edu.austral.dissis.chess.engine.factory.RulesFactory
+import edu.austral.dissis.chess.common.factory.RulesFactory
 import edu.austral.dissis.chess.engine.types.PieceName
-import edu.austral.dissis.chess.engine.types.PieceType
+import edu.austral.dissis.chess.common.types.PieceType
 import edu.austral.dissis.chess.engine.validators.direction.*
 import edu.austral.dissis.chess.engine.validators.moves.*
 import edu.austral.dissis.chess.engine.validators.obstacle.DiagonalObstacleValidator

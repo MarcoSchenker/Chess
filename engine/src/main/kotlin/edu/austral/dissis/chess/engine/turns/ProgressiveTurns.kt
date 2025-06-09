@@ -1,8 +1,10 @@
 package edu.austral.dissis.chess.engine.turns
 
-import edu.austral.dissis.chess.engine.types.PlayerColor
+import edu.austral.dissis.chess.common.turns.Turn
+import edu.austral.dissis.chess.common.types.PlayerColor
 
-class ProgressiveTurns(var currentTurn : PlayerColor = PlayerColor.WHITE, var amountOfMovesInTurn : Int = 1, var counter : Int = 1) : Turn {
+class ProgressiveTurns(var currentTurn : PlayerColor = PlayerColor.WHITE, var amountOfMovesInTurn : Int = 1, var counter : Int = 1) :
+    Turn {
     override fun currentColorTurn(): PlayerColor {
         return currentTurn
     }

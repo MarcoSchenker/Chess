@@ -1,18 +1,14 @@
 package edu.austral.dissis.chess.engine.validators.moves
 
-import edu.austral.dissis.chess.engine.board.Board
-import edu.austral.dissis.chess.engine.board.Piece
-import edu.austral.dissis.chess.engine.board.Position
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.moves.Movement
-import edu.austral.dissis.chess.engine.result.Failure
-import edu.austral.dissis.chess.engine.result.Result
-import edu.austral.dissis.chess.engine.result.Valid
+import edu.austral.dissis.chess.common.board.*
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.moves.Movement
+import edu.austral.dissis.chess.common.result.Failure
+import edu.austral.dissis.chess.common.result.Result
+import edu.austral.dissis.chess.common.result.Valid
 import edu.austral.dissis.chess.engine.types.PieceName
-import edu.austral.dissis.chess.engine.types.PlayerColor
-import edu.austral.dissis.chess.engine.validators.Validator
-import edu.austral.dissis.chess.engine.validators.operators.AndValidator
-import edu.austral.dissis.chess.engine.validators.operators.OrValidator
+import edu.austral.dissis.chess.common.types.PlayerColor
+import edu.austral.dissis.chess.common.validators.Validator
 
 class CheckValidator : Validator {
     override fun validate(movement: Movement, game: Game): Result {
@@ -70,9 +66,9 @@ class CheckValidator : Validator {
      * (sin validaciones globales como CheckValidator para evitar recursión)
      */
     private fun canPieceAttackPosition(
-        board: Board, 
-        piecePosition: Position, 
-        piece: Piece, 
+        board: Board,
+        piecePosition: Position,
+        piece: Piece,
         targetPosition: Position
     ): Boolean {
         // Crear un movimiento hipotético
@@ -179,8 +175,8 @@ class CheckValidator : Validator {
         
         while (currentRow != to.row.value || currentCol != to.col.value) {
             val currentPos = Position(
-                edu.austral.dissis.chess.engine.board.Column(currentCol), 
-                edu.austral.dissis.chess.engine.board.Row(currentRow)
+                Column(currentCol),
+                Row(currentRow)
             )
             if (board.getPieceAt(currentPos) != null) {
                 return false

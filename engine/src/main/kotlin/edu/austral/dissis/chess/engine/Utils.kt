@@ -1,12 +1,12 @@
 package edu.austral.dissis.chess.engine
 
-import edu.austral.dissis.chess.engine.board.Board
-import edu.austral.dissis.chess.engine.board.Position
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.moves.Movement
-import edu.austral.dissis.chess.engine.result.Valid
+import edu.austral.dissis.chess.common.board.Board
+import edu.austral.dissis.chess.common.board.Position
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.moves.Movement
+import edu.austral.dissis.chess.common.result.Valid
 import edu.austral.dissis.chess.engine.types.PieceName
-import edu.austral.dissis.chess.engine.types.PlayerColor
+import edu.austral.dissis.chess.common.types.PlayerColor
 
 fun movesFinder(pieceFrom: Position, game: Game): List<Movement> {
     val piece = game.board.getPieceAt(pieceFrom) ?: return emptyList()

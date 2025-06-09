@@ -1,6 +1,7 @@
 package edu.austral.dissis.chess.engine.turns
 
-import edu.austral.dissis.chess.engine.types.PlayerColor
+import edu.austral.dissis.chess.common.turns.Turn
+import edu.austral.dissis.chess.common.types.PlayerColor
 
 class ClassicChessTurn(var currentTurn: PlayerColor = PlayerColor.WHITE) : Turn {
     override fun currentColorTurn(): PlayerColor {

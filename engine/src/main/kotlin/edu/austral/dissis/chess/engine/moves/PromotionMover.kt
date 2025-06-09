@@ -1,9 +1,11 @@
 package edu.austral.dissis.chess.engine.moves
 
-import edu.austral.dissis.chess.engine.board.Piece
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.game.MoveHistory
-import edu.austral.dissis.chess.engine.result.Valid
+import edu.austral.dissis.chess.common.board.Piece
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.game.MoveHistory
+import edu.austral.dissis.chess.common.moves.Movement
+import edu.austral.dissis.chess.common.moves.Mover
+import edu.austral.dissis.chess.common.result.Valid
 import edu.austral.dissis.chess.engine.types.PieceName
 import edu.austral.dissis.chess.engine.validators.moves.PawnPromotionValidator
 import edu.austral.dissis.chess.engine.validators.operators.AndValidator

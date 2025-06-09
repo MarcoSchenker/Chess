@@ -1,10 +1,10 @@
 package edu.austral.dissis.chess.engine.classic
 
-import edu.austral.dissis.chess.engine.board.Board
-import edu.austral.dissis.chess.engine.board.Piece
-import edu.austral.dissis.chess.engine.factory.GameFactory
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.game.MoveHistory
+import edu.austral.dissis.chess.common.board.Board
+import edu.austral.dissis.chess.common.board.Piece
+import edu.austral.dissis.chess.common.factory.GameFactory
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.game.MoveHistory
 import edu.austral.dissis.chess.engine.moves.CastlingMover
 import edu.austral.dissis.chess.engine.moves.ClassicChessMover
 import edu.austral.dissis.chess.engine.moves.EnPassantMover

@@ -1,13 +1,13 @@
 package edu.austral.dissis.chess.engine.validators.obstacle
 
-import edu.austral.dissis.chess.engine.board.Column
-import edu.austral.dissis.chess.engine.board.Position
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.moves.Movement
-import edu.austral.dissis.chess.engine.result.Failure
-import edu.austral.dissis.chess.engine.result.Result
-import edu.austral.dissis.chess.engine.result.Valid
-import edu.austral.dissis.chess.engine.validators.Validator
+import edu.austral.dissis.chess.common.board.Column
+import edu.austral.dissis.chess.common.board.Position
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.moves.Movement
+import edu.austral.dissis.chess.common.result.Failure
+import edu.austral.dissis.chess.common.result.Result
+import edu.austral.dissis.chess.common.result.Valid
+import edu.austral.dissis.chess.common.validators.Validator
 import edu.austral.dissis.chess.engine.validators.direction.HorizontalValidator
 
 class HorizontalObstacleValidator : Validator {
@@ -25,7 +25,7 @@ class HorizontalObstacleValidator : Validator {
             if (board.getPieceAt(position) != null) {
                 return Failure("Obstacle found at (${position.row.value}, ${position.col.value})")
             }
-            currentCol += Column(colStep)
+            currentCol += edu.austral.dissis.chess.common.board.Column(colStep)
         }
         return Valid()
     }

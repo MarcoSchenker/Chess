@@ -1,14 +1,13 @@
 package edu.austral.dissis.chess.engine.validators.ending
 
-import edu.austral.dissis.chess.engine.board.Board
-import edu.austral.dissis.chess.engine.board.Position
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.game.result.FinishedGame
-import edu.austral.dissis.chess.engine.game.result.GameResult
-import edu.austral.dissis.chess.engine.game.result.NextMoveResult
-import edu.austral.dissis.chess.engine.moves.Movement
-import edu.austral.dissis.chess.engine.result.Valid
-import edu.austral.dissis.chess.engine.types.PlayerColor
+import edu.austral.dissis.chess.common.board.Board
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.game.result.FinishedGame
+import edu.austral.dissis.chess.common.game.result.GameResult
+import edu.austral.dissis.chess.common.game.result.NextMoveResult
+import edu.austral.dissis.chess.common.moves.Movement
+import edu.austral.dissis.chess.common.result.Valid
+import edu.austral.dissis.chess.common.types.PlayerColor
 import edu.austral.dissis.chess.engine.validators.moves.CheckValidator
 
 class CheckMateValidator : EndGameValidator {

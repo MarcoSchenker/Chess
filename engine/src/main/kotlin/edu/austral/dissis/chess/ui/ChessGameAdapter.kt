@@ -1,7 +1,7 @@
 package edu.austral.dissis.chess.ui
 
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.types.PlayerColor
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.types.PlayerColor
 import edu.austral.dissis.chess.gui.ChessPiece
 
 class ChessGameAdapter() {    fun convertPieces(game: Game) : List<ChessPiece>{

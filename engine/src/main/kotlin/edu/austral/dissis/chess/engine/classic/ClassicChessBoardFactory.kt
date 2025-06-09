@@ -1,14 +1,13 @@
 package edu.austral.dissis.chess.engine.classic
 
-import edu.austral.dissis.chess.engine.board.Board
-import edu.austral.dissis.chess.engine.board.Column
-import edu.austral.dissis.chess.engine.board.Position
-import edu.austral.dissis.chess.engine.board.Row
-import edu.austral.dissis.chess.engine.factory.BoardFactory
-import edu.austral.dissis.chess.engine.factory.NormalPieceFactory
-import edu.austral.dissis.chess.engine.turns.ClassicChessTurn
+import edu.austral.dissis.chess.common.board.Board
+import edu.austral.dissis.chess.common.board.Column
+import edu.austral.dissis.chess.common.board.Position
+import edu.austral.dissis.chess.common.board.Row
+import edu.austral.dissis.chess.common.factory.BoardFactory
+import edu.austral.dissis.chess.common.factory.NormalPieceFactory
 import edu.austral.dissis.chess.engine.types.PieceName
-import edu.austral.dissis.chess.engine.types.PlayerColor
+import edu.austral.dissis.chess.common.types.PlayerColor
 
 class ClassicChessBoardFactory : BoardFactory {
     val piecesFactory : NormalPieceFactory = NormalPieceFactory()

@@ -1,17 +1,17 @@
 package edu.austral.dissis.chess.ui
 
-import edu.austral.dissis.chess.engine.board.Column
-import edu.austral.dissis.chess.engine.board.Position
-import edu.austral.dissis.chess.engine.board.Row
+import edu.austral.dissis.chess.common.board.Column
+import edu.austral.dissis.chess.common.board.Position
+import edu.austral.dissis.chess.common.board.Row
 import edu.austral.dissis.chess.engine.classic.ClassicChessBoardFactory
 import edu.austral.dissis.chess.engine.classic.ClassicChessRules
 import edu.austral.dissis.chess.engine.classic.ClassicGameFactory
-import edu.austral.dissis.chess.engine.game.Game
-import edu.austral.dissis.chess.engine.game.result.FinishedGame
-import edu.austral.dissis.chess.engine.game.result.NextMoveResult
-import edu.austral.dissis.chess.engine.game.result.SameMoveResult
-import edu.austral.dissis.chess.engine.moves.Movement
-import edu.austral.dissis.chess.engine.types.PlayerColor as EnginePlayerColor
+import edu.austral.dissis.chess.common.game.Game
+import edu.austral.dissis.chess.common.game.result.FinishedGame
+import edu.austral.dissis.chess.common.game.result.NextMoveResult
+import edu.austral.dissis.chess.common.game.result.SameMoveResult
+import edu.austral.dissis.chess.common.moves.Movement
+import edu.austral.dissis.chess.common.types.PlayerColor as EnginePlayerColor
 import edu.austral.dissis.chess.gui.*
 
 class ClassicChessEngine : GameEngine {
@@ -20,18 +20,17 @@ class ClassicChessEngine : GameEngine {
     private val gameFactory = ClassicGameFactory(classicChessBoardFactory, classicChessRules)
     private var game: Game = gameFactory.createGame()
     private val chessGameAdapter = ChessGameAdapter()
-
-    private lateinit var gameState: GameState
-    private var pastStates: List<GameState> = emptyList()
-    private var undoneStates: List<GameState> = emptyList()
+    private var gameStates: MutableList<GameState> = mutableListOf()
+    private var currentStateIndex: Int = 0
+    
     init {
         val pieces: List<ChessPiece> = chessGameAdapter.convertPieces(game)
-        gameState = GameState(PlayerColor.WHITE, pieces)
-    }
-
-    override fun applyMove(move: Move): MoveResult {
-        val currentPlayer = gameState.currentPlayer
-        val pieces = gameState.pieces
+        val initialState = GameState(PlayerColor.WHITE, pieces)
+        gameStates.add(initialState)
+    }    override fun applyMove(move: Move): MoveResult {
+        val currentGameState = gameStates[currentStateIndex]
+        val currentPlayer = currentGameState.currentPlayer
+        val pieces = currentGameState.pieces
 
         val fromPiece = pieces.find { it.position == move.from }
         val toPiece = pieces.find { it.position == move.to }
@@ -58,11 +57,18 @@ class ClassicChessEngine : GameEngine {
                 val newCurrentPlayer = if (currentPlayer == PlayerColor.WHITE) PlayerColor.BLACK else PlayerColor.WHITE
                 val newPieces = chessGameAdapter.convertPieces(game)
 
-
-                pastStates = pastStates + gameState
-                undoneStates = emptyList()
-                gameState = GameState(newCurrentPlayer, newPieces)
-
+                // Crear nuevo estado
+                val newGameState = GameState(newCurrentPlayer, newPieces)
+                
+                // Si estamos en el medio de la historia (hicimos undo antes), 
+                // borramos todos los estados posteriores
+                if (currentStateIndex < gameStates.size - 1) {
+                    gameStates = gameStates.subList(0, currentStateIndex + 1)
+                }
+                
+                // Agregar el nuevo estado y mover el puntero
+                gameStates.add(newGameState)
+                currentStateIndex++
 
                 getNewGameState()
             }
@@ -73,45 +79,45 @@ class ClassicChessEngine : GameEngine {
             is SameMoveResult -> InvalidMove(result.error)
             else -> InvalidMove("Unknown error occurred")
         }
-    }    override fun init(): InitialState {        return InitialState(
+    }override fun init(): InitialState {        return InitialState(
             BoardSize(8, 8),
             chessGameAdapter.convertPieces(game),
             PlayerColor.WHITE
         )
-    }
-
-    override fun redo(): NewGameState {
-        if (undoneStates.isEmpty()) {
+    }    override fun redo(): NewGameState {
+        // Verificar si podemos hacer redo (no estamos en el último estado)
+        if (currentStateIndex >= gameStates.size - 1) {
             return getNewGameState()
         }
 
-        val nextState = undoneStates.last()
-        undoneStates = undoneStates.dropLast(1)
-        pastStates = pastStates + gameState
-        gameState = nextState
+        // Mover el puntero hacia adelante
+        currentStateIndex++
 
         return getNewGameState()
     }
 
     override fun undo(): NewGameState {
-        if (pastStates.isEmpty()) {
+        // Verificar si podemos hacer undo (no estamos en el primer estado)
+        if (currentStateIndex <= 0) {
             return getNewGameState()
         }
 
-        val lastState = pastStates.last()
-        pastStates = pastStates.dropLast(1)
-        undoneStates = undoneStates + gameState
-        gameState = lastState
+        // Mover el puntero hacia atrás
+        currentStateIndex--
 
         return getNewGameState()
-    }
-
-    private fun getNewGameState(): NewGameState {
+    }    private fun getNewGameState(): NewGameState {
+        val currentGameState = gameStates[currentStateIndex]
         return NewGameState(
-            gameState.pieces,
-            gameState.currentPlayer,
+            currentGameState.pieces,
+            currentGameState.currentPlayer,
             getUndoState()
         )
-    }    private fun getUndoState(): UndoState {
-        return UndoState(pastStates.isNotEmpty(), undoneStates.isNotEmpty())    }
+    }
+
+    private fun getUndoState(): UndoState {
+        val canUndo = currentStateIndex > 0
+        val canRedo = currentStateIndex < gameStates.size - 1
+        return UndoState(canUndo, canRedo)
+    }
 }
