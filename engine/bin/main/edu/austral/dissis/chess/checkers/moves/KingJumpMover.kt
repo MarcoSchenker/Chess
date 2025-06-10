@@ -122,10 +122,10 @@ class KingJumpMover : Mover {
     private fun hasAvailableJump(game: Game, piece: edu.austral.dissis.chess.common.board.Piece, position: Position): Boolean {
         // Kings can check in all four diagonal directions
         val directions = listOf(
-            Triple(1, 1, 8),   // Down-right
-            Triple(1, -1, 8),  // Down-left
-            Triple(-1, 1, 8),  // Up-right
-            Triple(-1, -1, 8)  // Up-left
+            Triple(1, 1, game.board.rows.value),   // Down-right
+            Triple(1, -1, game.board.rows.value),  // Down-left
+            Triple(-1, 1, game.board.rows.value),  // Up-right
+            Triple(-1, -1, game.board.rows.value)  // Up-left
         )
 
         for ((rowStep, colStep, maxDistance) in directions) {
