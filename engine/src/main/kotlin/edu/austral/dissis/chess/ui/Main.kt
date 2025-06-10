@@ -15,7 +15,7 @@ import javafx.stage.Stage
 
 
 fun main() {
-    launch(ChessGameApplication::class.java)
+    launch(CheckersGameApplication::class.java)
 }
 
 class ChessGameApplication : Application() {
@@ -34,6 +34,25 @@ class ChessGameApplication : Application() {
         primaryStage.title = GameTitle
 
         val root = createGameViewFrom(gameEngine, imageResolver)
+
+        primaryStage.scene = Scene(root)
+
+        primaryStage.show()
+    }
+}
+
+class CheckersGameApplication : Application() {
+    private val checkersGameEngine = ClassicCheckersEngine()
+    private val imageResolver = CachedImageResolver(DefaultImageResolver())
+
+    companion object {
+        const val GameTitle = "Checkers"
+    }
+
+    override fun start(primaryStage: Stage) {
+        primaryStage.title = GameTitle
+
+        val root = createGameViewFrom(checkersGameEngine, imageResolver)
 
         primaryStage.scene = Scene(root)
 

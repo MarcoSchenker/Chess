@@ -1,15 +1,17 @@
 package edu.austral.dissis.chess.engine.classic
 
+import edu.austral.dissis.chess.common.validators.direction.DiagonalValidator
 import edu.austral.dissis.chess.common.factory.RulesFactory
 import edu.austral.dissis.chess.engine.types.PieceName
 import edu.austral.dissis.chess.common.types.PieceType
+import edu.austral.dissis.chess.common.validators.direction.CantMoveBackValidator
 import edu.austral.dissis.chess.engine.validators.direction.*
 import edu.austral.dissis.chess.engine.validators.moves.*
 import edu.austral.dissis.chess.engine.validators.obstacle.DiagonalObstacleValidator
 import edu.austral.dissis.chess.engine.validators.obstacle.HorizontalObstacleValidator
 import edu.austral.dissis.chess.engine.validators.obstacle.VerticalObstacleValidator
-import edu.austral.dissis.chess.engine.validators.operators.AndValidator
-import edu.austral.dissis.chess.engine.validators.operators.OrValidator
+import edu.austral.dissis.chess.common.validators.operators.AndValidator
+import edu.austral.dissis.chess.common.validators.operators.OrValidator
 
 class ClassicChessRules : RulesFactory {
     override fun createRules(name: PieceType): AndValidator {

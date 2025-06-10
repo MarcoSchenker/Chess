@@ -8,7 +8,7 @@ import edu.austral.dissis.chess.common.moves.Mover
 import edu.austral.dissis.chess.common.result.Valid
 import edu.austral.dissis.chess.engine.types.PieceName
 import edu.austral.dissis.chess.engine.validators.moves.PawnPromotionValidator
-import edu.austral.dissis.chess.engine.validators.operators.AndValidator
+import edu.austral.dissis.chess.common.validators.operators.AndValidator
 
 class PromotionMover(val newPieceType: PieceName, val newValidators: AndValidator) : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {

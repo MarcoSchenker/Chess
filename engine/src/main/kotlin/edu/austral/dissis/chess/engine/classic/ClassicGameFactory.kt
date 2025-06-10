@@ -16,7 +16,7 @@ import edu.austral.dissis.chess.engine.validators.moves.CanMakeMoveValidator
 import edu.austral.dissis.chess.engine.validators.moves.CheckValidator
 import edu.austral.dissis.chess.engine.validators.moves.InsideBoardValidator
 import edu.austral.dissis.chess.engine.validators.moves.NotEatingSameColorValidator
-import edu.austral.dissis.chess.engine.validators.operators.AndValidator
+import edu.austral.dissis.chess.common.validators.operators.AndValidator
 import edu.austral.dissis.chess.engine.validators.turns.TurnValidator
 
 class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
@@ -26,7 +26,6 @@ class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
         val turnTupe = ClassicChessTurn()
         val classicValidations = listOf(InsideBoardValidator(),
                                         NotEatingSameColorValidator(),
-                                        TurnValidator(),
                                         CanMakeMoveValidator(),
                                         CheckValidator()) // Capaz falta alguno, por ahora así
         val pieceRules = assignRules(board)

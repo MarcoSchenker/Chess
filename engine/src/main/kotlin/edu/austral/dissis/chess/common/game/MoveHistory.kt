@@ -5,12 +5,11 @@ import edu.austral.dissis.chess.engine.types.PieceName
 import kotlin.math.abs
 
 class MoveHistory(
-    private val moves: MutableMap<String, MutableList<Movement>> = mutableMapOf(),
-    private var lastMovePieceId: String? = null
+    private val moves: MutableMap<String, MutableList<Movement>> = mutableMapOf()
 ) {
-      fun addMove(pieceId: String, movement: Movement) {
+    
+    fun addMove(pieceId: String, movement: Movement) {
         moves.getOrPut(pieceId) { mutableListOf() }.add(movement)
-        lastMovePieceId = pieceId
     }
     
     fun getMovesForPiece(pieceId: String): List<Movement> {
@@ -20,12 +19,13 @@ class MoveHistory(
     fun getAllMoves(): Map<String, List<Movement>> {
         return moves.mapValues { it.value.toList() }
     }
-      fun copy(): MoveHistory {
+    
+    fun copy(): MoveHistory {
         val copiedMoves = mutableMapOf<String, MutableList<Movement>>()
         moves.forEach { (pieceId, movementList) ->
             copiedMoves[pieceId] = movementList.toMutableList()
         }
-        return MoveHistory(copiedMoves, lastMovePieceId)
+        return MoveHistory(copiedMoves)
     }
     
     fun getLastMoveForPiece(pieceId: String): Movement? {
@@ -51,8 +51,5 @@ class MoveHistory(
         val isPawn = piece?.type == PieceName.PAWN
         
         return isVertical && isTwoSquares && isPawn
-    }
-      fun wasLastMoveInGame(pieceId: String): Boolean {
-        return lastMovePieceId == pieceId
     }
 }

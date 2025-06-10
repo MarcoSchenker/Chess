@@ -36,8 +36,7 @@ class CheckersJumpMover : Mover {
         // Verify the jumped piece is of opposite color
         return jumpedPiece.color != movingPiece.color
     }
-    
-    override fun move(game: Game, movement: Movement): Game {
+      override fun move(game: Game, movement: Movement): Game {
         val movingPiece = game.board.getPieceAt(movement.from) ?: error("No moving piece found")
         
         // Find the middle position (the piece being jumped over)
@@ -59,11 +58,38 @@ class CheckersJumpMover : Mover {
         // Remove the jumped piece
         val boardWithoutJumpedPiece = newBoard.removePiece(middlePosition)
         
+        // Check if promotion is needed after the jump
+        val finalBoard = if (shouldPromote(movingPiece, movement)) {
+            val promotedPiece = edu.austral.dissis.chess.common.board.Piece(
+                movingPiece.color,
+                CheckersPieceName.KING,
+                movingPiece.id
+            )
+            boardWithoutJumpedPiece.removePiece(movement.to).addPiece(movement.to, promotedPiece)
+        } else {
+            boardWithoutJumpedPiece
+        }
+        
         return game.copy(
-            boardWithoutJumpedPiece, 
+            finalBoard, 
             game.switchTurn(), 
-            game.newPiecesValidatorMap(boardWithoutJumpedPiece, movement), 
+            game.newPiecesValidatorMap(finalBoard, movement), 
             newMoveHistory
         )
+    }
+    
+    private fun shouldPromote(piece: edu.austral.dissis.chess.common.board.Piece, movement: Movement): Boolean {
+        // Only promote MAN pieces
+        if (piece.type != CheckersPieceName.MAN) {
+            return false
+        }
+        
+        // Check if the piece reaches the opposite end of the board
+        val targetRow = movement.to.row.value
+        
+        return when (piece.color) {
+            edu.austral.dissis.chess.common.types.PlayerColor.WHITE -> targetRow == 1 // White reaches the top
+            edu.austral.dissis.chess.common.types.PlayerColor.BLACK -> targetRow == 8 // Black reaches the bottom
+        }
     }
 }

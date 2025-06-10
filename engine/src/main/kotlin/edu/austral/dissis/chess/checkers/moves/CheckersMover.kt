@@ -3,6 +3,7 @@ package edu.austral.dissis.chess.checkers.moves
 import edu.austral.dissis.chess.common.game.Game
 import edu.austral.dissis.chess.common.moves.Movement
 import edu.austral.dissis.chess.common.moves.Mover
+import edu.austral.dissis.chess.checkers.types.CheckersPieceName
 
 class CheckersMover : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {
@@ -20,8 +21,7 @@ class CheckersMover : Mover {
         
         return colDiff == 1 && rowDiff == 1
     }
-    
-    override fun move(game: Game, movement: Movement): Game {
+      override fun move(game: Game, movement: Movement): Game {
         val movingPiece = game.board.getPieceAt(movement.from) ?: error("No moving piece found")
         
         val newMoveHistory = game.moveHistory.copy()
@@ -29,11 +29,38 @@ class CheckersMover : Mover {
         
         val newBoard = game.board.move(movement)
         
+        // Check if promotion is needed after the normal move
+        val finalBoard = if (shouldPromote(movingPiece, movement)) {
+            val promotedPiece = edu.austral.dissis.chess.common.board.Piece(
+                movingPiece.color,
+                CheckersPieceName.KING,
+                movingPiece.id
+            )
+            newBoard.removePiece(movement.to).addPiece(movement.to, promotedPiece)
+        } else {
+            newBoard
+        }
+        
         return game.copy(
-            newBoard,
+            finalBoard,
             game.switchTurn(),
-            game.newPiecesValidatorMap(newBoard, movement),
+            game.newPiecesValidatorMap(finalBoard, movement),
             newMoveHistory
         )
+    }
+    
+    private fun shouldPromote(piece: edu.austral.dissis.chess.common.board.Piece, movement: Movement): Boolean {
+        // Only promote MAN pieces
+        if (piece.type != CheckersPieceName.MAN) {
+            return false
+        }
+        
+        // Check if the piece reaches the opposite end of the board
+        val targetRow = movement.to.row.value
+        
+        return when (piece.color) {
+            edu.austral.dissis.chess.common.types.PlayerColor.WHITE -> targetRow == 1 // White reaches the top
+            edu.austral.dissis.chess.common.types.PlayerColor.BLACK -> targetRow == 8 // Black reaches the bottom
+        }
     }
 }

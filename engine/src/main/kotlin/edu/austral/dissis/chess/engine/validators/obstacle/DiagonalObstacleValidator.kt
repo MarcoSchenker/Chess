@@ -9,7 +9,7 @@ import edu.austral.dissis.chess.common.result.Failure
 import edu.austral.dissis.chess.common.result.Result
 import edu.austral.dissis.chess.common.result.Valid
 import edu.austral.dissis.chess.common.validators.Validator
-import edu.austral.dissis.chess.engine.validators.direction.DiagonalValidator
+import edu.austral.dissis.chess.common.validators.direction.DiagonalValidator
 
 class DiagonalObstacleValidator : Validator {
     override fun validate(movement: Movement, game: Game): Result {

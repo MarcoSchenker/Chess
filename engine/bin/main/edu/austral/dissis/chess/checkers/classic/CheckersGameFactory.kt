@@ -8,13 +8,15 @@ import edu.austral.dissis.chess.common.game.MoveHistory
 import edu.austral.dissis.chess.checkers.moves.CheckersJumpMover
 import edu.austral.dissis.chess.checkers.moves.CheckersMover
 import edu.austral.dissis.chess.checkers.moves.CheckersPromotionMover
+import edu.austral.dissis.chess.checkers.moves.KingJumpMover
+import edu.austral.dissis.chess.checkers.moves.KingMover
 import edu.austral.dissis.chess.checkers.turns.CheckersTurn
 import edu.austral.dissis.chess.checkers.validators.ending.NoMoreEnemiesValidator
 import edu.austral.dissis.chess.checkers.validators.moves.CheckersJumpValidator
 import edu.austral.dissis.chess.engine.validators.moves.InsideBoardValidator
 import edu.austral.dissis.chess.engine.validators.moves.NotEatingSameColorValidator
 import edu.austral.dissis.chess.engine.validators.moves.CanMakeMoveValidator
-import edu.austral.dissis.chess.engine.validators.operators.AndValidator
+import edu.austral.dissis.chess.common.validators.operators.AndValidator
 import edu.austral.dissis.chess.engine.validators.turns.TurnValidator
 
 class CheckersGameFactory(
@@ -35,8 +37,10 @@ class CheckersGameFactory(
         val pieceRules = assignRules(board)
         val endGameConditions = listOf(NoMoreEnemiesValidator())
         val movers = listOf(
+            KingJumpMover(),
             CheckersJumpMover(),
             CheckersPromotionMover(),
+            KingMover(),
             CheckersMover()
         )
         val moveHistory = MoveHistory()

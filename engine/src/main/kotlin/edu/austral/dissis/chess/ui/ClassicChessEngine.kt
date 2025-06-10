@@ -11,6 +11,7 @@ import edu.austral.dissis.chess.common.game.result.FinishedGame
 import edu.austral.dissis.chess.common.game.result.NextMoveResult
 import edu.austral.dissis.chess.common.game.result.SameMoveResult
 import edu.austral.dissis.chess.common.moves.Movement
+import edu.austral.dissis.chess.engine.adapter.ChessGameAdapter
 import edu.austral.dissis.chess.common.types.PlayerColor as EnginePlayerColor
 import edu.austral.dissis.chess.gui.*
 
@@ -21,13 +22,16 @@ class ClassicChessEngine : GameEngine {
     private var game: Game = gameFactory.createGame()
     private val chessGameAdapter = ChessGameAdapter()
     private var gameStates: MutableList<GameState> = mutableListOf()
+    private var movementHistory: MutableList<Movement> = mutableListOf()
+    // No uso el historial de game porque este me gusarda los movimientos en orden cronologico
     private var currentStateIndex: Int = 0
-    
+
     init {
         val pieces: List<ChessPiece> = chessGameAdapter.convertPieces(game)
         val initialState = GameState(PlayerColor.WHITE, pieces)
         gameStates.add(initialState)
-    }    override fun applyMove(move: Move): MoveResult {
+    }
+    override fun applyMove(move: Move): MoveResult {
         val currentGameState = gameStates[currentStateIndex]
         val currentPlayer = currentGameState.currentPlayer
         val pieces = currentGameState.pieces
@@ -50,22 +54,29 @@ class ClassicChessEngine : GameEngine {
         val movement = Movement(from, to, game.board)
 
         val result = game.move(movement)
-
-        return when (result) {            is NextMoveResult -> {
+        return when (result) {
+            is NextMoveResult -> {
                 game = result.newGameResult
+
+                // Guardar el movimiento en el historial
+                if (currentStateIndex < movementHistory.size) {
+                    // Si estamos en el medio de la historia, borramos los movimientos posteriores
+                    movementHistory = movementHistory.subList(0, currentStateIndex)
+                }
+                movementHistory.add(movement)
 
                 val newCurrentPlayer = if (currentPlayer == PlayerColor.WHITE) PlayerColor.BLACK else PlayerColor.WHITE
                 val newPieces = chessGameAdapter.convertPieces(game)
 
                 // Crear nuevo estado
                 val newGameState = GameState(newCurrentPlayer, newPieces)
-                
+
                 // Si estamos en el medio de la historia (hicimos undo antes), 
                 // borramos todos los estados posteriores
                 if (currentStateIndex < gameStates.size - 1) {
                     gameStates = gameStates.subList(0, currentStateIndex + 1)
                 }
-                
+
                 // Agregar el nuevo estado y mover el puntero
                 gameStates.add(newGameState)
                 currentStateIndex++
@@ -80,10 +91,10 @@ class ClassicChessEngine : GameEngine {
             else -> InvalidMove("Unknown error occurred")
         }
     }override fun init(): InitialState {        return InitialState(
-            BoardSize(8, 8),
-            chessGameAdapter.convertPieces(game),
-            PlayerColor.WHITE
-        )
+        BoardSize(8, 8),
+        chessGameAdapter.convertPieces(game),
+        PlayerColor.WHITE
+    )
     }    override fun redo(): NewGameState {
         // Verificar si podemos hacer redo (no estamos en el último estado)
         if (currentStateIndex >= gameStates.size - 1) {
@@ -92,6 +103,9 @@ class ClassicChessEngine : GameEngine {
 
         // Mover el puntero hacia adelante
         currentStateIndex++
+
+        // Importante: Recrear el Game engine para que coincida con el estado actual
+        recreateGameToCurrentState()
 
         return getNewGameState()
     }
@@ -105,8 +119,33 @@ class ClassicChessEngine : GameEngine {
         // Mover el puntero hacia atrás
         currentStateIndex--
 
+        // Importante: Recrear el Game engine para que coincida con el estado actual
+        recreateGameToCurrentState()
+
         return getNewGameState()
-    }    private fun getNewGameState(): NewGameState {
+    }    private fun recreateGameToCurrentState() {
+        // Recrear el game engine desde el inicio
+        game = gameFactory.createGame()
+
+        // Aplicar todos los movimientos hasta el índice actual
+        // Usamos la lista simple de movimientos para mantener el orden cronológico
+        for (i in 0 until currentStateIndex) {
+            if (i < movementHistory.size) {
+                val movement = movementHistory[i]
+                val result = game.move(movement)
+                if (result is NextMoveResult) {
+                    game = result.newGameResult
+                }
+                // Si hay error, parar la recreación
+            }
+        }
+    }
+
+    fun getBoard(): NewGameState {
+        return getNewGameState()
+    }
+
+    private fun getNewGameState(): NewGameState {
         val currentGameState = gameStates[currentStateIndex]
         return NewGameState(
             currentGameState.pieces,
