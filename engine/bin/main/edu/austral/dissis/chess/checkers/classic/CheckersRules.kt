@@ -49,25 +49,28 @@ class CheckersRules : RulesFactory {
                 )
             )
         )
-    }    fun kingRules(): AndValidator {
+    }
+    fun kingRules(): AndValidator {
         return AndValidator(
             listOf(
                 OrValidator(
                     listOf(
+                        // Normal diagonal movement (any distance, no jumps)
                         AndValidator(
                             listOf(
                                 DiagonalValidator(),
-                                DiagonalObstacleValidator(),
+                                DiagonalObstacleValidator(),  // This ensures no pieces in the path
                                 InsideBoardValidator(),
                                 EmptySquareValidator()
                             )
                         ),
+                        // Jump moves with captures
                         AndValidator(
                             listOf(
                                 DiagonalValidator(),
                                 InsideBoardValidator(),
                                 EmptySquareValidator(),
-                                KingJumpValidator()
+                                KingJumpValidator()  // Only for capturing moves
                             )
                         )
                     )

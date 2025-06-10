@@ -28,16 +28,12 @@ class Game(
         if (endGameValidators.any { it.validate(movement, this) is FinishedGame }) {
             return FinishedGame(turn.oppositeColor())
         }
-
-        // Validate the move using global validators
         for (validator in globalValidators) {
             val result = validator.validate(movement, this)
             if (result is Failure) {
                 return SameMoveResult(result.message)
             }
         }
-
-        // Ejecución del movimiento con su respectivo mover
         for (mover in movers) {
             if (mover.canExecuteMove(this, movement)) {
                 val newGame = mover.move(this, movement)
@@ -51,7 +47,6 @@ class Game(
                 return NextMoveResult(newGame)
             }
         }
-
         return SameMoveResult("No valid mover found for this move")
     }
 
