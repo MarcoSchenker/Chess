@@ -6,7 +6,7 @@ import edu.austral.dissis.chess.common.board.Piece
 
 class CheckersTurn(
     private val currentColor: PlayerColor = PlayerColor.WHITE,
-    val restrictedPiece: Piece? = null  // Changed from private val to val
+    val restrictedPiece: Piece? = null
 ) : Turn {
 
     override fun currentColorTurn(): PlayerColor = currentColor

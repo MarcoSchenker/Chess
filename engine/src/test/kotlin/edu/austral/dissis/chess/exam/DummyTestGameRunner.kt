@@ -40,7 +40,6 @@ class DummyTestGameRunner : TestGameRunner {
     override fun getBoard(): TestBoard {
         // Obtener el estado actual del motor
         val currentState = engine.getBoard()
-        
         val testPieces = mutableMapOf<TestPosition, TestPiece>()
         
         // Convertir las piezas del motor a piezas de test
@@ -51,7 +50,6 @@ class DummyTestGameRunner : TestGameRunner {
             val testPiece = TestPiece(pieceType, pieceColor)
             testPieces[testPosition] = testPiece
         }
-        
         return TestBoard(TestSize(8, 8), testPieces)
     }
     override fun redo(): TestMoveResult {
@@ -85,8 +83,7 @@ class DummyTestGameRunner : TestGameRunner {
     }
 
     override fun withBoard(board: TestBoard): TestGameRunner {
-        // TODO: Implementar configuración de tablero personalizado
-        // Por ahora, retornar una instancia nueva
-        return DummyTestGameRunner()
+//        return engine = ClassicChessEngine(board)
+        TODO("Not yet implemented")
     }
 }

@@ -1,9 +1,10 @@
-package edu.austral.dissis.chess.ui
+package edu.austral.dissis.chess.checkers.adapter
 
 import edu.austral.dissis.chess.common.game.Game
 import edu.austral.dissis.chess.common.types.PlayerColor
 import edu.austral.dissis.chess.gui.ChessPiece
 import edu.austral.dissis.chess.checkers.types.CheckersPieceName
+import edu.austral.dissis.chess.gui.Position
 
 class CheckersGameAdapter {
     
@@ -12,13 +13,12 @@ class CheckersGameAdapter {
         val chessPieces = mutableListOf<ChessPiece>()
         
         for (piece in board.pieces) {
-            val position: edu.austral.dissis.chess.gui.Position =
-                edu.austral.dissis.chess.gui.Position(piece.key.row.value, piece.key.col.value)
+            val position: Position = Position(piece.key.row.value, piece.key.col.value)
             
-            // Map checkers pieces to chess pieces for visualization
+            // Para vizualizacion
             val pieceTypeId = when (piece.value.type) {
-                CheckersPieceName.MAN -> "pawn"    // Men represented as pawns
-                CheckersPieceName.KING -> "queen"  // Kings represented as queens
+                CheckersPieceName.MAN -> "pawn"    // Uso peones como piezas comunes
+                CheckersPieceName.KING -> "queen"  // Uso reinas para piezas rey
                 else -> piece.value.type.toString().lowercase()
             }
             

@@ -7,6 +7,7 @@ import edu.austral.dissis.chess.common.result.Failure
 import edu.austral.dissis.chess.common.result.Result
 import edu.austral.dissis.chess.common.result.Valid
 import edu.austral.dissis.chess.common.validators.Validator
+import kotlin.math.abs
 
 class KingJumpValidator : Validator {
     override fun validate(movement: Movement, game: Game): Result {
@@ -16,7 +17,7 @@ class KingJumpValidator : Validator {
         val rowDiff = movement.to.row.value - movement.from.row.value
         
         // Must be diagonal
-        if (kotlin.math.abs(colDiff) != kotlin.math.abs(rowDiff)) {
+        if (abs(colDiff) != abs(rowDiff)) {
             return Failure("King must move diagonally")
         }
         

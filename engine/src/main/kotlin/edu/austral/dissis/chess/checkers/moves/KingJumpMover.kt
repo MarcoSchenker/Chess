@@ -5,6 +5,9 @@ import edu.austral.dissis.chess.common.game.Game
 import edu.austral.dissis.chess.common.moves.Movement
 import edu.austral.dissis.chess.common.moves.Mover
 import edu.austral.dissis.chess.checkers.types.CheckersPieceName
+import edu.austral.dissis.chess.common.board.Column
+import edu.austral.dissis.chess.common.board.Row
+import kotlin.math.abs
 
 class KingJumpMover : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {
@@ -18,18 +21,16 @@ class KingJumpMover : Mover {
         val colDiff = movement.to.col.value - movement.from.col.value
         val rowDiff = movement.to.row.value - movement.from.row.value
 
-        // Must be diagonal with distance >= 2
-        if (kotlin.math.abs(colDiff) != kotlin.math.abs(rowDiff) || kotlin.math.abs(colDiff) < 2) {
+        if (abs(colDiff) != abs(rowDiff) || abs(colDiff) < 2) {
             return false
         }
 
-        // Verify target is empty
         if (game.board.getPieceAt(movement.to) != null) {
             return false
         }
 
-        // Check if there's exactly one enemy piece in the path
-        val distance = kotlin.math.abs(colDiff)
+        // Chequear si hay exactamente una pieza enemiga saltada
+        val distance = abs(colDiff)
         val colStep = if (colDiff > 0) 1 else -1
         val rowStep = if (rowDiff > 0) 1 else -1
 
@@ -39,8 +40,8 @@ class KingJumpMover : Mover {
             val checkCol = movement.from.col.value + (i * colStep)
             val checkRow = movement.from.row.value + (i * rowStep)
             val checkPosition = Position(
-                edu.austral.dissis.chess.common.board.Column(checkCol),
-                edu.austral.dissis.chess.common.board.Row(checkRow)
+                Column(checkCol),
+                Row(checkRow)
             )
 
             val pieceAtPosition = game.board.getPieceAt(checkPosition)
@@ -56,19 +57,16 @@ class KingJumpMover : Mover {
             }
         }
 
-        return enemyPieceCount == 1 // Must jump over exactly one enemy piece
+        return enemyPieceCount == 1 // Solo debe haber una pieza enemiga para saltar
     }
 
     override fun move(game: Game, movement: Movement): Game {
         val movingPiece = game.board.getPieceAt(movement.from) ?: error("No moving piece found")
-
         val newMoveHistory = game.moveHistory.copy()
         newMoveHistory.addMove(movingPiece.id, movement)
-
-        // Move the piece
         val newBoard = game.board.move(movement)
 
-        // Find and remove the jumped piece
+        // Remover la pieza saltada
         val colDiff = movement.to.col.value - movement.from.col.value
         val rowDiff = movement.to.row.value - movement.from.row.value
         val distance = kotlin.math.abs(colDiff)
@@ -81,8 +79,8 @@ class KingJumpMover : Mover {
             val checkCol = movement.from.col.value + (i * colStep)
             val checkRow = movement.from.row.value + (i * rowStep)
             val checkPosition = Position(
-                edu.austral.dissis.chess.common.board.Column(checkCol),
-                edu.austral.dissis.chess.common.board.Row(checkRow)
+                Column(checkCol),
+                Row(checkRow)
             )
 
             val pieceAtPosition = boardWithoutJumpedPiece.getPieceAt(checkPosition)
@@ -92,7 +90,7 @@ class KingJumpMover : Mover {
             }
         }
 
-        // Check if there are more jumps available for this piece
+        // Chequeo si hay más saltos disponibles
         val newPiece = boardWithoutJumpedPiece.getPieceAt(movement.to) ?: error("No piece at new position")
         val gameWithUpdatedBoard = game.copy(
             boardWithoutJumpedPiece,
@@ -101,7 +99,7 @@ class KingJumpMover : Mover {
         )
 
         return if (hasAvailableJump(gameWithUpdatedBoard, newPiece, movement.to)) {
-            // If more jumps available, restrict turn to this piece (don't switch turns)
+            // Si hay más saltos disponibles, mantengo el turno y restrinjo la pieza
             game.copy(
                 boardWithoutJumpedPiece,
                 (game.turn as edu.austral.dissis.chess.checkers.turns.CheckersTurn).restrictToPiece(newPiece),
@@ -109,7 +107,7 @@ class KingJumpMover : Mover {
                 newMoveHistory
             )
         } else {
-            // If no more jumps available, switch turn as usual
+            // Si no hay más saltos, cambio de turno
             game.copy(
                 boardWithoutJumpedPiece,
                 game.switchTurn(),
@@ -120,7 +118,6 @@ class KingJumpMover : Mover {
     }
 
     private fun hasAvailableJump(game: Game, piece: edu.austral.dissis.chess.common.board.Piece, position: Position): Boolean {
-        // Kings can check in all four diagonal directions
         val directions = listOf(
             Triple(1, 1, game.board.rows.value),   // Down-right
             Triple(1, -1, game.board.rows.value),  // Down-left
@@ -134,14 +131,14 @@ class KingJumpMover : Mover {
                 val newCol = position.col.value + (colStep * distance)
                 val newRow = position.row.value + (rowStep * distance)
 
-                // Check if the target position is on the board
+                // Check si la nueva posición está dentro del tablero
                 if (newCol < 1 || newCol > 8 || newRow < 1 || newRow > 8) {
-                    break // Out of bounds, try next direction
+                    break
                 }
 
                 val to = Position(
-                    edu.austral.dissis.chess.common.board.Column(newCol),
-                    edu.austral.dissis.chess.common.board.Row(newRow)
+                    Column(newCol),
+                    Row(newRow)
                 )
 
                 val movement = Movement(position, to, game.board)

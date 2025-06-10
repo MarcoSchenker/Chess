@@ -55,22 +55,22 @@ class CheckersRules : RulesFactory {
             listOf(
                 OrValidator(
                     listOf(
-                        // Normal diagonal movement (any distance, no jumps)
+                        // Normal diagonal movement sin captura
                         AndValidator(
                             listOf(
                                 DiagonalValidator(),
-                                DiagonalObstacleValidator(),  // This ensures no pieces in the path
+                                DiagonalObstacleValidator(),
                                 InsideBoardValidator(),
                                 EmptySquareValidator()
                             )
                         ),
-                        // Jump moves with captures
+                        // Jump moves (capturas)
                         AndValidator(
                             listOf(
                                 DiagonalValidator(),
                                 InsideBoardValidator(),
                                 EmptySquareValidator(),
-                                KingJumpValidator()  // Only for capturing moves
+                                KingJumpValidator()
                             )
                         )
                     )

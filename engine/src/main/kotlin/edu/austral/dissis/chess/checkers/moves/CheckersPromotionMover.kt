@@ -1,9 +1,11 @@
 package edu.austral.dissis.chess.checkers.moves
 
+import edu.austral.dissis.chess.checkers.classic.CheckersRules
 import edu.austral.dissis.chess.common.game.Game
 import edu.austral.dissis.chess.common.moves.Movement
 import edu.austral.dissis.chess.common.moves.Mover
 import edu.austral.dissis.chess.checkers.types.CheckersPieceName
+import edu.austral.dissis.chess.common.board.Piece
 import edu.austral.dissis.chess.common.types.PlayerColor
 
 class CheckersPromotionMover : Mover {
@@ -27,7 +29,7 @@ class CheckersPromotionMover : Mover {
         newMoveHistory.addMove(movingPiece.id, movement)
 
         // Crear la pieza promovida a KING con el mismo id
-        val promotedPiece = edu.austral.dissis.chess.common.board.Piece(
+        val promotedPiece = Piece(
             movingPiece.color,
             CheckersPieceName.KING,
             movingPiece.id
@@ -38,7 +40,7 @@ class CheckersPromotionMover : Mover {
 
         val newValidatorMap = game.pieceMovementsValidators.toMutableMap()
         newValidatorMap.remove(movingPiece)
-        newValidatorMap[promotedPiece] = edu.austral.dissis.chess.checkers.classic.CheckersRules().kingRules()
+        newValidatorMap[promotedPiece] = CheckersRules().kingRules()
 
         return game.copy(
             boardWithPromotion,

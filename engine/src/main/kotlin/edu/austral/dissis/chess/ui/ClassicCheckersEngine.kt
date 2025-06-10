@@ -11,7 +11,7 @@ import edu.austral.dissis.chess.common.game.result.FinishedGame
 import edu.austral.dissis.chess.common.game.result.NextMoveResult
 import edu.austral.dissis.chess.common.game.result.SameMoveResult
 import edu.austral.dissis.chess.common.moves.Movement
-import edu.austral.dissis.chess.ui.CheckersGameAdapter
+import edu.austral.dissis.chess.checkers.adapter.CheckersGameAdapter
 import edu.austral.dissis.chess.common.types.PlayerColor as EnginePlayerColor
 import edu.austral.dissis.chess.gui.*
 

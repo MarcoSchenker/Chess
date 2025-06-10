@@ -1,12 +1,11 @@
 package edu.austral.dissis.chess.checkers.moves
 
-import edu.austral.dissis.chess.common.board.Board
-import edu.austral.dissis.chess.common.board.Position
 import edu.austral.dissis.chess.common.game.Game
 import edu.austral.dissis.chess.common.moves.Movement
 import edu.austral.dissis.chess.common.moves.Mover
 import edu.austral.dissis.chess.checkers.types.CheckersPieceName
-import edu.austral.dissis.chess.common.board.Piece
+import edu.austral.dissis.chess.common.board.*
+import edu.austral.dissis.chess.common.types.PlayerColor
 
 class CheckersJumpMover : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {
@@ -124,35 +123,32 @@ class CheckersJumpMover : Mover {
     }
 
     private fun hasAvailableJump(game: Game, piece: Piece, position: Position): Boolean {
-        // Define jump directions based on piece type
         val directions = if (piece.type == CheckersPieceName.KING) {
-            // Kings can jump in all four diagonal directions
+            // Los reyes pueden saltar en todas las direcciones diagonales
             listOf(Pair(2, 2), Pair(2, -2), Pair(-2, 2), Pair(-2, -2))
         } else {
-            // MAN pieces can only jump forward based on color
+            // Las piezas normales solo saltan hacia adelante
             when (piece.color) {
-                edu.austral.dissis.chess.common.types.PlayerColor.WHITE -> {
-                    // White pieces move "up" (decreasing row)
+                PlayerColor.WHITE -> {
                     listOf(Pair(-2, 2), Pair(-2, -2))
                 }
-                edu.austral.dissis.chess.common.types.PlayerColor.BLACK -> {
-                    // Black pieces move "down" (increasing row)
+                PlayerColor.BLACK -> {
                     listOf(Pair(2, 2), Pair(2, -2))
                 }
             }
         }
 
-        for ((dr, dc) in directions) {
-            // Check if the potential position is on the board
-            val newCol = position.col.value + dc
-            val newRow = position.row.value + dr
+        for ((dirRow, dirCol) in directions) {
+            // Chequeo si la nueva posición está dentro del tablero
+            val newCol = position.col.value + dirCol
+            val newRow = position.row.value + dirRow
             if (newCol < 1 || newCol > 8 || newRow < 1 || newRow > 8) {
                 continue
             }
 
             val to = Position(
-                edu.austral.dissis.chess.common.board.Column(newCol),
-                edu.austral.dissis.chess.common.board.Row(newRow)
+                Column(newCol),
+                Row(newRow)
             )
             val movement = Movement(position, to, game.board)
             if (canExecuteMove(game, movement)) {

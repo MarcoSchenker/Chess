@@ -13,7 +13,7 @@ class CantMoveBackValidator : Validator {
     override fun validate(movement: Movement, game: Game): Result {
         val movingPiece = game.board.getPieceAt(movement.from) ?: return Failure("No piece to move")
         
-        // Only applies to MAN pieces (KING pieces can move in all directions)
+        // Solo para piezas normales
         if (movingPiece.type != CheckersPieceName.MAN) {
             return Valid()
         }
@@ -22,11 +22,9 @@ class CantMoveBackValidator : Validator {
         
         return when (movingPiece.color) {
             PlayerColor.WHITE -> {
-                // White pieces can only move forward (toward smaller row numbers)
                 if (rowDiff < 0) Valid() else Failure("White men can only move forward")
             }
             PlayerColor.BLACK -> {
-                // Black pieces can only move forward (toward larger row numbers)
                 if (rowDiff > 0) Valid() else Failure("Black men can only move forward")
             }
         }

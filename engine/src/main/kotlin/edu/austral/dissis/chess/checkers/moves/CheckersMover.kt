@@ -1,25 +1,52 @@
 package edu.austral.dissis.chess.checkers.moves
 
+import edu.austral.dissis.chess.checkers.turns.CheckersTurn
 import edu.austral.dissis.chess.common.board.Position
 import edu.austral.dissis.chess.common.game.Game
 import edu.austral.dissis.chess.common.moves.Movement
 import edu.austral.dissis.chess.common.moves.Mover
 import edu.austral.dissis.chess.checkers.types.CheckersPieceName
+import edu.austral.dissis.chess.common.board.Column
+import edu.austral.dissis.chess.common.board.Piece
+import edu.austral.dissis.chess.common.board.Row
+import edu.austral.dissis.chess.common.types.PlayerColor
+import kotlin.math.abs
 
 class CheckersMover : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {
-        // This is a basic mover that handles normal moves (not jumps or promotions)
         val movingPiece = game.board.getPieceAt(movement.from) ?: return false
 
-        // Check if this piece is in the middle of a multi-jump sequence
-        // If so, only allow jump moves (prevent regular moves)
-        if (game.turn is edu.austral.dissis.chess.checkers.turns.CheckersTurn) {
-            val turn = game.turn as edu.austral.dissis.chess.checkers.turns.CheckersTurn
-            if (turn.restrictedPiece != null && turn.restrictedPiece.id == movingPiece.id) {
-                // The piece is restricted (after a previous jump)
-                // Check if it has jump opportunities
+        // Only allow MAN pieces
+        if (movingPiece.type != CheckersPieceName.MAN) {
+            return false
+        }
+
+        // Check if there is a restricted piece (after a capture)
+        if (game.turn is CheckersTurn) {
+            val turn = game.turn as CheckersTurn
+
+            // If there's a restricted piece, only that piece can move
+            if (turn.restrictedPiece != null) {
+                // If this is not the restricted piece, movement is not allowed
+                if (turn.restrictedPiece.id != movingPiece.id) {
+                    return false
+                }
+
+                // If the restricted piece has jumps available, only allow jumps (no regular moves)
                 if (hasAvailableJump(game, movingPiece, movement.from)) {
-                    return false // Prevent regular moves when jumps are available
+                    return false // Regular moves aren't allowed when jumps are available
+                }
+            } else {
+                // No restricted piece, but check if ANY piece has a jump available
+                val currentPlayerPieces = game.board.pieces.filter { (_, piece) ->
+                    piece.color == game.turn.currentColorTurn()
+                }
+
+                // If any piece can jump, only allow jump moves
+                if (currentPlayerPieces.any { (pos, piece) ->
+                        hasAvailableJump(game, piece, pos)
+                    }) {
+                    return false // Regular moves aren't allowed when any piece can jump
                 }
             }
         }
@@ -30,23 +57,28 @@ class CheckersMover : Mover {
         }
 
         // Check if it's a simple diagonal move (1 step)
-        val colDiff = kotlin.math.abs(movement.to.col.value - movement.from.col.value)
-        val rowDiff = kotlin.math.abs(movement.to.row.value - movement.from.row.value)
+        val colDiff = abs(movement.to.col.value - movement.from.col.value)
+        val rowDiff = abs(movement.to.row.value - movement.from.row.value)
 
-        return colDiff == 1 && rowDiff == 1
+        // Also check direction for MAN pieces (can only move forward)
+        val rowDirection = movement.to.row.value - movement.from.row.value
+        val correctDirection = when (movingPiece.color) {
+            PlayerColor.WHITE -> rowDirection < 0 // White moves up (decreasing row)
+            PlayerColor.BLACK -> rowDirection > 0 // Black moves down (increasing row)
+        }
+
+        return colDiff == 1 && rowDiff == 1 && correctDirection
     }
 
     override fun move(game: Game, movement: Movement): Game {
         val movingPiece = game.board.getPieceAt(movement.from) ?: error("No moving piece found")
-
         val newMoveHistory = game.moveHistory.copy()
         newMoveHistory.addMove(movingPiece.id, movement)
-
         val newBoard = game.board.move(movement)
 
         // Check if promotion is needed after the normal move
         val finalBoard = if (shouldPromote(movingPiece, movement)) {
-            val promotedPiece = edu.austral.dissis.chess.common.board.Piece(
+            val promotedPiece = Piece(
                 movingPiece.color,
                 CheckersPieceName.KING,
                 movingPiece.id
@@ -64,7 +96,7 @@ class CheckersMover : Mover {
         )
     }
 
-    private fun shouldPromote(piece: edu.austral.dissis.chess.common.board.Piece, movement: Movement): Boolean {
+    private fun shouldPromote(piece: Piece, movement: Movement): Boolean {
         // Only promote MAN pieces
         if (piece.type != CheckersPieceName.MAN) {
             return false
@@ -74,42 +106,36 @@ class CheckersMover : Mover {
         val targetRow = movement.to.row.value
 
         return when (piece.color) {
-            edu.austral.dissis.chess.common.types.PlayerColor.WHITE -> targetRow == 1 // White reaches the top
-            edu.austral.dissis.chess.common.types.PlayerColor.BLACK -> targetRow == 8 // Black reaches the bottom
+            PlayerColor.WHITE -> targetRow == 1
+            PlayerColor.BLACK -> targetRow == 8
         }
     }
 
     // Helper function to check if a piece has available capture jumps
-    private fun hasAvailableJump(game: Game, piece: edu.austral.dissis.chess.common.board.Piece, position: Position): Boolean {
+    private fun hasAvailableJump(game: Game, piece: Piece, position: Position): Boolean {
         // Define jump directions based on piece type
         val directions = if (piece.type == CheckersPieceName.KING) {
-            // Kings can jump in all four diagonal directions
+            // Kings can jump in all diagonal directions
             listOf(Pair(2, 2), Pair(2, -2), Pair(-2, 2), Pair(-2, -2))
         } else {
-            // MAN pieces can only jump forward based on color
+            // Regular pieces can only jump forward based on color
             when (piece.color) {
-                edu.austral.dissis.chess.common.types.PlayerColor.WHITE -> {
-                    // White pieces move "up" (decreasing row)
-                    listOf(Pair(-2, 2), Pair(-2, -2))
-                }
-                edu.austral.dissis.chess.common.types.PlayerColor.BLACK -> {
-                    // Black pieces move "down" (increasing row)
-                    listOf(Pair(2, 2), Pair(2, -2))
-                }
+                PlayerColor.WHITE -> listOf(Pair(-2, 2), Pair(-2, -2)) // White jumps up
+                PlayerColor.BLACK -> listOf(Pair(2, 2), Pair(2, -2))   // Black jumps down
             }
         }
 
-        for ((dr, dc) in directions) {
+        for ((dirRow, dirCol) in directions) {
             // Check if the potential position is on the board
-            val newCol = position.col.value + dc
-            val newRow = position.row.value + dr
+            val newCol = position.col.value + dirCol
+            val newRow = position.row.value + dirRow
             if (newCol < 1 || newCol > 8 || newRow < 1 || newRow > 8) {
                 continue
             }
 
             val to = Position(
-                edu.austral.dissis.chess.common.board.Column(newCol),
-                edu.austral.dissis.chess.common.board.Row(newRow)
+                Column(newCol),
+                Row(newRow)
             )
             val movement = Movement(position, to, game.board)
             if (CheckersJumpMover().canExecuteMove(game, movement)) {
