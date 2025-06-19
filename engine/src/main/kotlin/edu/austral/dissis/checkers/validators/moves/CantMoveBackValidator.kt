@@ -1,0 +1,32 @@
+package edu.austral.dissis.checkers.validators.moves
+
+import edu.austral.dissis.common.game.Game
+import edu.austral.dissis.common.moves.Movement
+import edu.austral.dissis.common.result.Failure
+import edu.austral.dissis.common.result.Result
+import edu.austral.dissis.common.result.Valid
+import edu.austral.dissis.common.validators.Validator
+import edu.austral.dissis.checkers.types.CheckersPieceName
+import edu.austral.dissis.common.types.PlayerColor
+
+class CantMoveBackValidator : Validator {
+    override fun validate(movement: Movement, game: Game): Result {
+        val movingPiece = game.board.getPieceAt(movement.from) ?: return Failure("No piece to move")
+        
+        // Solo para piezas normales
+        if (movingPiece.type != CheckersPieceName.MAN) {
+            return Valid()
+        }
+        
+        val rowDiff = movement.to.row.value - movement.from.row.value
+        
+        return when (movingPiece.color) {
+            PlayerColor.WHITE -> {
+                if (rowDiff < 0) Valid() else Failure("White men can only move forward")
+            }
+            PlayerColor.BLACK -> {
+                if (rowDiff > 0) Valid() else Failure("Black men can only move forward")
+            }
+        }
+    }
+}

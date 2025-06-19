@@ -6,7 +6,7 @@ import edu.austral.dissis.chess.test.TestPiece
 import edu.austral.dissis.chess.test.TestPosition
 import edu.austral.dissis.chess.test.TestSize
 import edu.austral.dissis.chess.test.game.*
-import edu.austral.dissis.chess.ui.ClassicChessEngine
+import edu.austral.dissis.ui.ClassicChessEngine
 
 class DummyTestGameRunner : TestGameRunner {
     private val engine: ClassicChessEngine = ClassicChessEngine()
