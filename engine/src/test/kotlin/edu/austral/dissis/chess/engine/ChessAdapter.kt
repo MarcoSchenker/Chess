@@ -8,25 +8,26 @@ import edu.austral.dissis.chess.test.TestSize
 import edu.austral.dissis.chess.types.PieceName
 import edu.austral.dissis.common.board.*
 import edu.austral.dissis.common.board.Position as EnginePosition
-import edu.austral.dissis.common.types.PieceType
 import edu.austral.dissis.common.types.PlayerColor as EnginePlayerColor
 import edu.austral.dissis.ui.ClassicChessEngine
 
 class ChessAdapter {
 
     fun adaptPosition(testPosition: TestPosition): EnginePosition {
-        return EnginePosition(Column(testPosition.col), Row(testPosition.row))
+        // Test coordinates to engine coordinates - SWAP row and column
+        return EnginePosition(Column(testPosition.row), Row(testPosition.col))
     }
 
     fun adaptPositionToGui(testPosition: TestPosition): Position {
-        return Position(testPosition.row, testPosition.col)
+        // TestPosition to GUI Position - SWAP row and column
+        return Position(testPosition.col, testPosition.row)
     }
 
     fun convertTestBoardToEngineBoard(testBoard: TestBoard): Board {
         val pieces = mutableMapOf<EnginePosition, Piece>()
 
         for ((testPos, testPiece) in testBoard.pieces) {
-            val position = EnginePosition(Column(testPos.col), Row(testPos.row))
+            val position = adaptPosition(testPos)
             val playerColor = if (testPiece.playerColorSymbol == 'W') EnginePlayerColor.WHITE else EnginePlayerColor.BLACK
 
             val pieceType = when (testPiece.pieceTypeSymbol) {
@@ -44,8 +45,8 @@ class ChessAdapter {
         }
 
         return Board(
-            Row(testBoard.size.rows),
-            Column(testBoard.size.cols),
+            Row(8),
+            Column(8),
             pieces
         )
     }
@@ -62,15 +63,18 @@ class ChessAdapter {
         val testPieces = mutableMapOf<TestPosition, TestPiece>()
 
         for (piece in pieces) {
-            val testPosition = TestPosition(piece.position.column, piece.position.row)
-            val pieceType = when (piece.pieceId) {
+            // SWAP row and column when converting to TestPosition
+            val testPosition = TestPosition(piece.position.row, piece.position.column)
+
+            val pieceTypeStr = piece.pieceId.split("_")[0]
+            val pieceType = when (pieceTypeStr) {
                 "pawn" -> 'P'
                 "rook" -> 'R'
                 "knight" -> 'N'
                 "bishop" -> 'B'
                 "queen" -> 'Q'
                 "king" -> 'K'
-                else -> '?'
+                else -> throw IllegalArgumentException("Unknown piece type: $pieceTypeStr")
             }
 
             val pieceColor = if (piece.color == PlayerColor.WHITE) 'W' else 'B'
@@ -83,8 +87,9 @@ class ChessAdapter {
     }
 
     fun applyMove(engine: ClassicChessEngine, from: TestPosition, to: TestPosition): MoveResult {
-        val fromPos = Position(from.row, from.col)
-        val toPos = Position(to.row, to.col)
+        // SWAP row and column when creating Move positions
+        val fromPos = Position(from.col, from.row)
+        val toPos = Position(to.col, to.row)
         val move = Move(fromPos, toPos)
 
         return engine.applyMove(move)
