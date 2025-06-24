@@ -17,10 +17,9 @@ import edu.austral.dissis.chess.validators.moves.CheckValidator
 import edu.austral.dissis.chess.validators.moves.InsideBoardValidator
 import edu.austral.dissis.chess.validators.moves.NotEatingSameColorValidator
 import edu.austral.dissis.common.validators.operators.AndValidator
-import edu.austral.dissis.chess.validators.turns.TurnValidator
 
-class ClassicGameFactory(val classicChessBoardFactory: edu.austral.dissis.chess.classic.ClassicChessBoardFactory,
-                         val classicChessRules: edu.austral.dissis.chess.classic.ClassicChessRules
+class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
+                         val classicChessRules: ClassicChessRules
 ) : GameFactory {
     override fun createGame(): Game {
         val board = classicChessBoardFactory.createBoard(8, 8)
@@ -37,7 +36,7 @@ class ClassicGameFactory(val classicChessBoardFactory: edu.austral.dissis.chess.
         return Game(board, turnTupe, classicValidations, pieceRules, endGameConditions, movers, moveHistory)
     }
 
-    override fun assignRules(board: edu.austral.dissis.common.board.Board): Map<Piece, AndValidator> {
+    override fun assignRules(board: Board): Map<Piece, AndValidator> {
         val validatorsMap = mutableMapOf<Piece, AndValidator>()
         val pieces = board.pieces.values.toList()
 
@@ -46,5 +45,26 @@ class ClassicGameFactory(val classicChessBoardFactory: edu.austral.dissis.chess.
             validatorsMap[piece] = rules
         }
         return validatorsMap
+    }
+
+    fun createGameWithTestBoard(customBoard: Board): Game {
+        val turnType = ClassicChessTurn()
+        val gameValidations = listOf(
+            InsideBoardValidator(),
+            NotEatingSameColorValidator(),
+            CanMakeMoveValidator(),
+            CheckValidator()
+        )
+        val pieceRules = assignRules(customBoard)
+        val endGameConditions = listOf(CheckMateValidator())
+        val movers = listOf(
+            CastlingMover(),
+            PromotionMover(PieceName.QUEEN, classicChessRules.queenRules()),
+            ClassicChessMover(),
+            EnPassantMover()
+        )
+        val moveHistory = MoveHistory()
+
+        return Game(customBoard, turnType, gameValidations, pieceRules, endGameConditions, movers, moveHistory)
     }
 }

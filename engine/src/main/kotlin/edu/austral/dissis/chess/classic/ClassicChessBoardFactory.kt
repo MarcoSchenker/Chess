@@ -11,7 +11,7 @@ import edu.austral.dissis.common.types.PlayerColor
 
 class ClassicChessBoardFactory : BoardFactory {
     val piecesFactory : NormalPieceFactory = NormalPieceFactory()
-    override fun createBoard(rows: Int, cols: Int): edu.austral.dissis.common.board.Board {
+    override fun createBoard(rows: Int, cols: Int): Board {
         val pieces = mapOf(
             Position(Column(1), Row(1)) to piecesFactory.createPiece(PieceName.ROOK, PlayerColor.BLACK, "black_rook_a8"),
             Position(Column(2), Row(1)) to piecesFactory.createPiece(PieceName.KNIGHT, PlayerColor.BLACK, "black_knight_b8"),
@@ -47,6 +47,6 @@ class ClassicChessBoardFactory : BoardFactory {
             Position(Column(7), Row(8)) to piecesFactory.createPiece(PieceName.KNIGHT, PlayerColor.WHITE, "white_knight_g1"),
             Position(Column(8), Row(8)) to piecesFactory.createPiece(PieceName.ROOK, PlayerColor.WHITE, "white_rook_h1")
         )
-        return edu.austral.dissis.common.board.Board(Row(rows), Column(cols), pieces)
+        return Board(Row(rows), Column(cols), pieces)
     }
 }
