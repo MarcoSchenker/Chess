@@ -33,9 +33,6 @@ class Game(
     )
 
     fun move(movement: Movement): GameResult {
-        if (endGameValidators.any { it.validate(movement, this) is FinishedGame }) {
-            return FinishedGame(turn.oppositeColor())
-        }
         for (validator in globalValidators) {
             val result = validator.validate(movement, this)
             if (result is Failure) {
