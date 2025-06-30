@@ -20,12 +20,10 @@ import edu.austral.dissis.common.validators.operators.AndValidator
 import edu.austral.dissis.chess.validators.turns.TurnValidator
 
 class CheckersGameFactory(
-    val checkersBoardFactory: CheckersBoardFactory,
-    val checkersRules: CheckersRules
 ) : GameFactory {
     
     override fun createGame(): Game {
-        val board = checkersBoardFactory.createBoard(8, 8)
+        val board = CheckersBoardFactory().createBoard(8, 8)
         val turnType = CheckersTurn()
         val checkersValidations = listOf(
             InsideBoardValidator(),
@@ -56,12 +54,12 @@ class CheckersGameFactory(
         )
     }
 
-    override fun assignRules(board: edu.austral.dissis.common.board.Board): Map<Piece, AndValidator> {
+    private fun assignRules(board: edu.austral.dissis.common.board.Board): Map<Piece, AndValidator> {
         val validatorsMap = mutableMapOf<Piece, AndValidator>()
         val pieces = board.pieces.values.toList()
 
         for (piece in pieces) {
-            val rules = checkersRules.createRules(piece.type)
+            val rules =CheckersRules().createRules(piece.type)
             validatorsMap[piece] = rules
         }
         return validatorsMap

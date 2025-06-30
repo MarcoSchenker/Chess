@@ -17,7 +17,7 @@ import edu.austral.dissis.chess.gui.*
 
 class ClassicCheckersEngine : GameEngine {    private val checkersRules = CheckersRules()
     private val checkersBoardFactory = CheckersBoardFactory()
-    private val gameFactory = CheckersGameFactory(checkersBoardFactory, checkersRules)
+    private val gameFactory = CheckersGameFactory()
     private var game: Game = gameFactory.createGame()
     private val checkersAdapter = CheckersGameAdapter() // Usar el adapter específico de checkers
     private var gameStates: MutableList<GameState> = mutableListOf()

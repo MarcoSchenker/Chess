@@ -18,11 +18,10 @@ import edu.austral.dissis.chess.validators.moves.InsideBoardValidator
 import edu.austral.dissis.chess.validators.moves.NotEatingSameColorValidator
 import edu.austral.dissis.common.validators.operators.AndValidator
 
-class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
-                         val classicChessRules: ClassicChessRules
+class ClassicGameFactory(
 ) : GameFactory {
     override fun createGame(): Game {
-        val board = classicChessBoardFactory.createBoard(8, 8)
+        val board = ClassicChessBoardFactory().createBoard(8, 8)
         val turnTupe = ClassicChessTurn()
         val classicValidations = listOf(InsideBoardValidator(),
                                         NotEatingSameColorValidator(),
@@ -30,7 +29,7 @@ class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
                                         CheckValidator()) // Capaz falta alguno, por ahora así
         val pieceRules = assignRules(board)
         val endGameConditions = listOf(CheckMateValidator())
-        val movers = listOf(CastlingMover(), PromotionMover(PieceName.QUEEN, classicChessRules.queenRules()),
+        val movers = listOf(CastlingMover(), PromotionMover(PieceName.QUEEN, ClassicChessRules().queenRules()),
                             ClassicChessMover(), EnPassantMover())
         val moveHistory = MoveHistory()
         return Game(board, turnTupe, classicValidations, pieceRules, endGameConditions, movers, moveHistory)
@@ -41,7 +40,7 @@ class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
         val pieces = board.pieces.values.toList()
 
         for (piece in pieces) {
-            val rules = classicChessRules.createRules(piece.type)
+            val rules = ClassicChessRules().createRules(piece.type)
             validatorsMap[piece] = rules
         }
         return validatorsMap
@@ -59,7 +58,7 @@ class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
         val endGameConditions = listOf(CheckMateValidator())
         val movers = listOf(
             CastlingMover(),
-            PromotionMover(PieceName.QUEEN, classicChessRules.queenRules()),
+            PromotionMover(PieceName.QUEEN, ClassicChessRules().queenRules()),
             ClassicChessMover(),
             EnPassantMover()
         )

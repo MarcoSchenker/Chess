@@ -11,7 +11,7 @@ import edu.austral.dissis.common.types.PlayerColor as EnginePlayerColor
 class ClassicChessEngine : GameEngine {
     private val classicChessRules = ClassicChessRules()
     private val classicChessBoardFactory = ClassicChessBoardFactory()
-    private val gameFactory = ClassicGameFactory(classicChessBoardFactory, classicChessRules)
+    private val gameFactory = ClassicGameFactory()
     private val generalEngine: GeneralEngine = GeneralEngine(gameFactory)
 
     constructor() {

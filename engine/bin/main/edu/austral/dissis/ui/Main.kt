@@ -1,8 +1,5 @@
 package edu.austral.dissis.ui
 
-import edu.austral.dissis.chess.classic.ClassicChessBoardFactory
-import edu.austral.dissis.chess.classic.ClassicChessRules
-import edu.austral.dissis.chess.classic.ClassicGameFactory
 import edu.austral.dissis.chess.gui.CachedImageResolver
 import edu.austral.dissis.chess.gui.DefaultImageResolver
 import edu.austral.dissis.chess.gui.createGameViewFrom
@@ -13,13 +10,10 @@ import javafx.stage.Stage
 
 
 fun main() {
-    launch(ChessGameApplication::class.java)
+    launch(CheckersGameApplication::class.java)
 }
 
 class ChessGameApplication : Application() {
-    private val classicChessRules = ClassicChessRules()
-    private val classicChessBoardFactory = ClassicChessBoardFactory()
-    private val gameFactory = ClassicGameFactory(classicChessBoardFactory, classicChessRules)
     private val gameEngine = ClassicChessEngine()
     private val imageResolver = CachedImageResolver(DefaultImageResolver())
 
@@ -46,6 +40,22 @@ class CheckersGameApplication : Application() {
     override fun start(primaryStage: Stage) {
         primaryStage.title = GAME_TITLE
         val root = createGameViewFrom(checkersGameEngine, imageResolver)
+        primaryStage.scene = Scene(root)
+        primaryStage.show()
+    }
+}
+
+class CapaBlancaGameApplication : Application() {
+    private val capaBlancaGameEngine = CapaBlancaEngine()
+    private val imageResolver = CachedImageResolver(DefaultImageResolver())
+
+    companion object {
+        const val GAME_TITLE = "Capa Blanca"
+    }
+
+    override fun start(primaryStage: Stage) {
+        primaryStage.title = GAME_TITLE
+        val root = createGameViewFrom(capaBlancaGameEngine, imageResolver)
         primaryStage.scene = Scene(root)
         primaryStage.show()
     }

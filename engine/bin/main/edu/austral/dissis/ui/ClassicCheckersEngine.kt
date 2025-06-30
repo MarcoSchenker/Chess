@@ -17,7 +17,7 @@ import edu.austral.dissis.chess.gui.*
 
 class ClassicCheckersEngine : GameEngine {    private val checkersRules = CheckersRules()
     private val checkersBoardFactory = CheckersBoardFactory()
-    private val gameFactory = CheckersGameFactory(checkersBoardFactory, checkersRules)
+    private val gameFactory = CheckersGameFactory()
     private var game: Game = gameFactory.createGame()
     private val checkersAdapter = CheckersGameAdapter() // Usar el adapter específico de checkers
     private var gameStates: MutableList<GameState> = mutableListOf()
@@ -28,7 +28,8 @@ class ClassicCheckersEngine : GameEngine {    private val checkersRules = Checke
         val pieces: List<ChessPiece> = checkersAdapter.convertPieces(game)
         val initialState = GameState(PlayerColor.WHITE, pieces)
         gameStates.add(initialState)
-    }    override fun applyMove(move: Move): MoveResult {
+    }
+    override fun applyMove(move: Move): MoveResult {
         val currentGameState = gameStates[currentStateIndex]
         val pieces = currentGameState.pieces
 
@@ -51,10 +52,15 @@ class ClassicCheckersEngine : GameEngine {    private val checkersRules = Checke
                     movementHistory = movementHistory.subList(0, currentStateIndex)
                 }
                 movementHistory.add(movement)
-                val newCurrentPlayer = if (currentGameState.currentPlayer == PlayerColor.WHITE) PlayerColor.BLACK else PlayerColor.WHITE
-                val newPieces = checkersAdapter.convertPieces(game)
 
-                val newGameState = GameState(newCurrentPlayer, newPieces)
+                // Get the current player from the game instead of alternating
+                val turnColor = when (game.turn.currentColorTurn()) {
+                    EnginePlayerColor.WHITE -> PlayerColor.WHITE
+                    else -> PlayerColor.BLACK
+                }
+
+                val newPieces = checkersAdapter.convertPieces(game)
+                val newGameState = GameState(turnColor, newPieces)
 
                 if (currentStateIndex < gameStates.size - 1) {
                     gameStates = gameStates.subList(0, currentStateIndex + 1)
@@ -68,13 +74,14 @@ class ClassicCheckersEngine : GameEngine {    private val checkersRules = Checke
             is FinishedGame -> {
                 val winner = if (result.winner == EnginePlayerColor.WHITE) PlayerColor.WHITE else PlayerColor.BLACK
                 GameOver(winner)
-            }            is SameMoveResult -> {
-                // SameMoveResult indicates an error - return InvalidMove
+            }
+            is SameMoveResult -> {
                 InvalidMove(result.error)
             }
             else -> InvalidMove("Unknown error occurred")
         }
-    }    override fun init(): InitialState {
+    }
+    override fun init(): InitialState {
         return InitialState(
             BoardSize(8, 8),
             checkersAdapter.convertPieces(game),
@@ -100,7 +107,8 @@ class ClassicCheckersEngine : GameEngine {    private val checkersRules = Checke
         currentStateIndex--
         recreateGameToCurrentState()
         return getNewGameState()
-    }    private fun recreateGameToCurrentState() {
+    }
+    private fun recreateGameToCurrentState() {
         game = gameFactory.createGame()
 
         for (i in 0 until currentStateIndex) {
