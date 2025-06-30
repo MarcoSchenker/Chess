@@ -16,8 +16,7 @@ import edu.austral.dissis.common.types.PlayerColor as EnginePlayerColor
 class GeneralEngine(private val gameFactory: GameFactory) : GameEngine {
     private var game: Game = gameFactory.createGame()
     private val gameAdapter = ChessGameAdapter()
-    private var gameStates: MutableList<GameState> = mutableListOf()
-    private var movementHistory: MutableList<Movement> = mutableListOf()
+    private var gameStates: MutableList<GameState> = mutableListOf() //Para la representacion grafica
     private var currentStateIndex: Int = 0
 
     init {
@@ -46,25 +45,21 @@ class GeneralEngine(private val gameFactory: GameFactory) : GameEngine {
         val to = Position(Column(move.to.column), Row(move.to.row))
         val movement = Movement(from, to, game.board)
 
-        val result = game.move(movement)
+        // Use moveWithHistory instead of move to track game states for undo/redo
+        val result = game.moveWithHistory(movement)
         return when (result) {
             is NextMoveResult -> {
                 game = result.newGameResult
-
-                if (currentStateIndex < movementHistory.size) {
-                    movementHistory = movementHistory.subList(0, currentStateIndex)
-                }
-                movementHistory.add(movement)
 
                 val newCurrentPlayer = if (currentPlayer == PlayerColor.WHITE) PlayerColor.BLACK else PlayerColor.WHITE
                 val newPieces = gameAdapter.convertPieces(game)
 
                 val newGameState = GameState(newCurrentPlayer, newPieces)
 
+                // Update UI state
                 if (currentStateIndex < gameStates.size - 1) {
                     gameStates = gameStates.subList(0, currentStateIndex + 1)
                 }
-
                 gameStates.add(newGameState)
                 currentStateIndex++
 
@@ -88,37 +83,37 @@ class GeneralEngine(private val gameFactory: GameFactory) : GameEngine {
     }
 
     override fun redo(): NewGameState {
-        if (currentStateIndex >= gameStates.size - 1) {
-            return getNewGameState()
+        val redoResult = game.redo()
+        if (redoResult != null) {
+            game = redoResult
+
+            if (currentStateIndex < gameStates.size - 1) {
+                currentStateIndex++
+            } else {
+                // Create new game state if necessary
+                val newCurrentPlayer = game.getCurrentTurn().let {
+                    if (it == EnginePlayerColor.WHITE) PlayerColor.WHITE else PlayerColor.BLACK
+                }
+                val newPieces = gameAdapter.convertPieces(game)
+                gameStates.add(GameState(newCurrentPlayer, newPieces))
+                currentStateIndex++
+            }
         }
 
-        currentStateIndex++
-        recreateGameToCurrentState()
         return getNewGameState()
     }
 
     override fun undo(): NewGameState {
-        if (currentStateIndex <= 0) {
-            return getNewGameState()
-        }
+        val undoResult = game.undo()
+        if (undoResult != null) {
+            game = undoResult
 
-        currentStateIndex--
-        recreateGameToCurrentState()
-        return getNewGameState()
-    }
-
-    private fun recreateGameToCurrentState() {
-        game = gameFactory.createGame()
-
-        for (i in 0 until currentStateIndex) {
-            if (i < movementHistory.size) {
-                val movement = movementHistory[i]
-                val result = game.move(movement)
-                if (result is NextMoveResult) {
-                    game = result.newGameResult
-                }
+            if (currentStateIndex > 0) {
+                currentStateIndex--
             }
         }
+
+        return getNewGameState()
     }
 
     fun getBoard(): NewGameState {
@@ -135,16 +130,13 @@ class GeneralEngine(private val gameFactory: GameFactory) : GameEngine {
     }
 
     private fun getUndoState(): UndoState {
-        val canUndo = currentStateIndex > 0
-        val canRedo = currentStateIndex < gameStates.size - 1
-        return UndoState(canUndo, canRedo)
+        return UndoState(game.canUndo(), game.canRedo())
     }
 
     // Method for testing to initialize with a custom board
     fun initializeWithCustomGame(customGame: Game) {
         game = customGame
         gameStates.clear()
-        movementHistory.clear()
         currentStateIndex = 0
 
         val pieces: List<ChessPiece> = gameAdapter.convertPieces(game)
