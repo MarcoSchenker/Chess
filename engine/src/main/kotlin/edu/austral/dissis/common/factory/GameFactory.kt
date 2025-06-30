@@ -7,5 +7,4 @@ import edu.austral.dissis.common.validators.operators.AndValidator
 
 interface GameFactory {
     fun createGame() : Game
-    fun assignRules(board: edu.austral.dissis.common.board.Board) : Map<Piece, AndValidator>
 }

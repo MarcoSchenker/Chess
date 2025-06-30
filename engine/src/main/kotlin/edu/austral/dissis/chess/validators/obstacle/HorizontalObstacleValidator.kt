@@ -15,18 +15,20 @@ class HorizontalObstacleValidator : Validator {
         if (HorizontalValidator().validate(movement, game) is Failure) {
             return Failure("You should move horizontally")
         }
+
         val board = game.board
         val from = movement.from
         val to = movement.to
-        val colStep = if (to.col.value > from.col.value) 1 else -1
-        var currentCol = from.col + Column(colStep)
-        while (currentCol != to.col) {
-            val position: Position = Position(from.col + currentCol, from.row)
+        val minCol = if (from.col.value < to.col.value) from.col.value else to.col.value
+        val maxCol = if (from.col.value < to.col.value) to.col.value else from.col.value
+
+        for (col in minCol + 1 until maxCol) {
+            val position = Position(Column(col), from.row)
             if (board.getPieceAt(position) != null) {
                 return Failure("Obstacle found at (${position.row.value}, ${position.col.value})")
             }
-            currentCol += edu.austral.dissis.common.board.Column(colStep)
         }
+
         return Valid()
     }
 }

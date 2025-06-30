@@ -36,7 +36,7 @@ class ClassicGameFactory(val classicChessBoardFactory: ClassicChessBoardFactory,
         return Game(board, turnTupe, classicValidations, pieceRules, endGameConditions, movers, moveHistory)
     }
 
-    override fun assignRules(board: Board): Map<Piece, AndValidator> {
+    private fun assignRules(board: Board): Map<Piece, AndValidator> {
         val validatorsMap = mutableMapOf<Piece, AndValidator>()
         val pieces = board.pieces.values.toList()
 

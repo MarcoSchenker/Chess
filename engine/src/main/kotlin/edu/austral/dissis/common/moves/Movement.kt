@@ -6,6 +6,6 @@ import edu.austral.dissis.common.board.Position
 data class Movement(
     val from: Position,
     val to: Position,
-    val board: edu.austral.dissis.common.board.Board,
+    val board: Board,
 ) {
 }

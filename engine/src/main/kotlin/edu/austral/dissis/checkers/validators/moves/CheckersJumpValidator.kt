@@ -10,6 +10,7 @@ import edu.austral.dissis.common.result.Failure
 import edu.austral.dissis.common.result.Result
 import edu.austral.dissis.common.result.Valid
 import edu.austral.dissis.common.validators.Validator
+import kotlin.math.abs
 
 class CheckersJumpValidator : Validator {
     override fun validate(movement: Movement, game: Game): Result {
@@ -24,7 +25,7 @@ class CheckersJumpValidator : Validator {
         val colDiff = movement.to.col.value - movement.from.col.value
         val rowDiff = movement.to.row.value - movement.from.row.value
 
-        if (kotlin.math.abs(colDiff) != 2 || kotlin.math.abs(rowDiff) != 2) {
+        if (noJumping(colDiff, rowDiff)) {
             return Valid() // Not a jump move, let other validators handle it
         }
 
@@ -44,4 +45,7 @@ class CheckersJumpValidator : Validator {
 
         return Valid()
     }
+
+    private fun noJumping(colDiff: Int, rowDiff: Int) =
+        abs(colDiff) != 2 || abs(rowDiff) != 2
 }

@@ -11,4 +11,5 @@ enum class PieceName : PieceType {
     KING,
     ARCHBISHOP,
     CHANCELLOR,
+    TOMIPIECE
 }

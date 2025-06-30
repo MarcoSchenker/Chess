@@ -12,27 +12,28 @@ import kotlin.math.abs
 class KingJumpValidator : Validator {
     override fun validate(movement: Movement, game: Game): Result {
         val movingPiece = game.board.getPieceAt(movement.from) ?: return Failure("No piece to move")
-        
+
         val colDiff = movement.to.col.value - movement.from.col.value
         val rowDiff = movement.to.row.value - movement.from.row.value
-        
+
         // Must be diagonal
         if (abs(colDiff) != abs(rowDiff)) {
             return Failure("King must move diagonally")
         }
-        
-        val distance = kotlin.math.abs(colDiff)
+
+        val distance = abs(colDiff)
         if (distance < 2) {
             return Valid() // Not a jump move, let other validators handle it
         }
-        
-        // Check path for exactly one enemy piece
+
+        // Check path for an enemy piece
         val colStep = if (colDiff > 0) 1 else -1
         val rowStep = if (rowDiff > 0) 1 else -1
-        
-        var enemyPieceCount = 0
-        var lastEnemyPosition: Position? = null
-        
+
+        // For captures, we need to find one enemy piece and land immediately behind it
+        var foundEnemy = false
+        var enemyPosition = -1
+
         for (i in 1 until distance) {
             val checkCol = movement.from.col.value + (i * colStep)
             val checkRow = movement.from.row.value + (i * rowStep)
@@ -40,25 +41,30 @@ class KingJumpValidator : Validator {
                 edu.austral.dissis.common.board.Column(checkCol),
                 edu.austral.dissis.common.board.Row(checkRow)
             )
-            
+
             val pieceAtPosition = game.board.getPieceAt(checkPosition)
             if (pieceAtPosition != null) {
                 if (pieceAtPosition.color == movingPiece.color) {
                     return Failure("Cannot jump over your own piece")
                 } else {
-                    enemyPieceCount++
-                    lastEnemyPosition = checkPosition
-                    if (enemyPieceCount > 1) {
+                    if (foundEnemy) {
                         return Failure("Cannot jump over multiple pieces")
                     }
+                    foundEnemy = true
+                    enemyPosition = i
                 }
             }
         }
-        
-        if (enemyPieceCount == 0) {
+
+        if (!foundEnemy) {
             return Failure("No piece to jump over")
         }
-        
+
+        // King must land immediately behind the captured piece
+        if (distance != enemyPosition + 1) {
+            return Failure("King must land immediately behind the captured piece")
+        }
+
         return Valid()
     }
 }

@@ -14,12 +14,10 @@ import edu.austral.dissis.ui.ClassicChessEngine
 class ChessAdapter {
 
     fun adaptPosition(testPosition: TestPosition): EnginePosition {
-        // Test coordinates to engine coordinates - SWAP row and column
         return EnginePosition(Column(testPosition.row), Row(testPosition.col))
     }
 
     fun adaptPositionToGui(testPosition: TestPosition): Position {
-        // TestPosition to GUI Position - SWAP row and column
         return Position(testPosition.col, testPosition.row)
     }
 
@@ -63,7 +61,6 @@ class ChessAdapter {
         val testPieces = mutableMapOf<TestPosition, TestPiece>()
 
         for (piece in pieces) {
-            // SWAP row and column when converting to TestPosition
             val testPosition = TestPosition(piece.position.row, piece.position.column)
 
             val pieceTypeStr = piece.pieceId.split("_")[0]
@@ -87,11 +84,9 @@ class ChessAdapter {
     }
 
     fun applyMove(engine: ClassicChessEngine, from: TestPosition, to: TestPosition): MoveResult {
-        // SWAP row and column when creating Move positions
-        val fromPos = Position(from.col, from.row)
-        val toPos = Position(to.col, to.row)
+        val fromPos = adaptPositionToGui(from)
+        val toPos = adaptPositionToGui(to)
         val move = Move(fromPos, toPos)
-
         return engine.applyMove(move)
     }
 }

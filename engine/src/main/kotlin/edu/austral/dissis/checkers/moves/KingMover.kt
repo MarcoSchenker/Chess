@@ -15,37 +15,27 @@ class KingMover : Mover {
     override fun canExecuteMove(game: Game, movement: Movement): Boolean {
         val movingPiece = game.board.getPieceAt(movement.from) ?: return false
 
-        // Only handle KING pieces
         if (movingPiece.type != CheckersPieceName.KING) {
             return false
         }
 
-        // Check if there is a restricted piece (after a capture)
         if (game.turn is CheckersTurn) {
             val turn = game.turn as CheckersTurn
 
-            // If there's a restricted piece, only that piece can move
             if (turn.restrictedPiece != null) {
-                // If this is not the restricted piece, movement is not allowed
                 if (turn.restrictedPiece.id != movingPiece.id) {
                     return false
                 }
-
-                // If the restricted piece has jumps available, only allow jumps (no regular moves)
                 if (hasAvailableJump(game, movingPiece, movement.from)) {
-                    return false // Regular moves aren't allowed when jumps are available
+                    return false
                 }
             } else {
-                // No restricted piece, but check if ANY piece has a jump available
                 val currentPlayerPieces = game.board.pieces.filter { (_, piece) ->
                     piece.color == game.turn.currentColorTurn()
                 }
-
-                // If any piece can jump, only allow jump moves
                 if (currentPlayerPieces.any { (pos, piece) ->
                         hasAvailableJump(game, piece, pos)
                     }) {
-                    // This is a regular move, not a jump - not allowed when jumps are available
                     return false
                 }
             }
@@ -59,19 +49,15 @@ class KingMover : Mover {
         val colDiff = movement.to.col.value - movement.from.col.value
         val rowDiff = movement.to.row.value - movement.from.row.value
 
-        // Must be diagonal
         if (abs(colDiff) != abs(rowDiff)) {
             return false
         }
 
         val distance = abs(colDiff)
-
-        // For normal moves (not jumps), check that path is clear
         if (distance > 1) {
             val colStep = if (colDiff > 0) 1 else -1
             val rowStep = if (rowDiff > 0) 1 else -1
 
-            // Check if path is clear (no pieces in between)
             for (i in 1 until distance) {
                 val checkCol = movement.from.col.value + (i * colStep)
                 val checkRow = movement.from.row.value + (i * rowStep)

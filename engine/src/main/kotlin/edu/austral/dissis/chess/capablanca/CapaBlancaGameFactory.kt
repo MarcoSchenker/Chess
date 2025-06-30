@@ -1,5 +1,6 @@
 package edu.austral.dissis.chess.capablanca
 
+import edu.austral.dissis.chess.classic.ClassicChessRules
 import edu.austral.dissis.common.board.Board
 import edu.austral.dissis.common.board.Piece
 import edu.austral.dissis.common.factory.GameFactory
@@ -16,11 +17,14 @@ import edu.austral.dissis.chess.validators.moves.CanMakeMoveValidator
 import edu.austral.dissis.chess.validators.moves.CheckValidator
 import edu.austral.dissis.chess.validators.moves.InsideBoardValidator
 import edu.austral.dissis.chess.validators.moves.NotEatingSameColorValidator
+import edu.austral.dissis.chess.validators.turns.TurnValidator
+import edu.austral.dissis.common.turns.Turn
 import edu.austral.dissis.common.validators.operators.AndValidator
 
 class CapaBlancaGameFactory(
     private val capaBlancaChessBoardFactory: CapaBlancaChessBoardFactory,
-    private val capaBlancaChessRules: CapaBlancaChessRules
+    private val capaBlancaChessRules: CapaBlancaChessRules,
+    private val classicChessRules: ClassicChessRules
 ) : GameFactory {
     override fun createGame(): Game {
         val board = capaBlancaChessBoardFactory.createBoard(8, 10)
@@ -29,22 +33,23 @@ class CapaBlancaGameFactory(
             InsideBoardValidator(),
             NotEatingSameColorValidator(),
             CanMakeMoveValidator(),
-            CheckValidator()
+            CheckValidator(),
+            TurnValidator()
         )
         val pieceRules = assignRules(board)
         val endGameConditions = listOf(CheckMateValidator())
         val movers = listOf(
             CastlingMover(),
-            PromotionMover(PieceName.QUEEN, capaBlancaChessRules.queenRules()),
+            PromotionMover(PieceName.QUEEN, classicChessRules.queenRules()),
             ClassicChessMover(),
-            EnPassantMover()
+            EnPassantMover(),
         )
         val moveHistory = MoveHistory()
 
         return Game(board, turnType, gameValidations, pieceRules, endGameConditions, movers, moveHistory)
     }
 
-    override fun assignRules(board: Board): Map<Piece, AndValidator> {
+    private fun assignRules(board: Board): Map<Piece, AndValidator> {
         val validatorsMap = mutableMapOf<Piece, AndValidator>()
         val pieces = board.pieces.values.toList()
 

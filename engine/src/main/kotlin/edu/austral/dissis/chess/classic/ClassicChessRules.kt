@@ -24,20 +24,24 @@ class ClassicChessRules : RulesFactory {
             PieceName.KING -> kingRules()
             else -> throw IllegalArgumentException("Unknown piece name: $name")
         }
-    }    fun pawnRules(): AndValidator {
+    }
+    fun pawnRules(): AndValidator {
         return AndValidator(
             listOf(
                 OrValidator(
-                    listOf(                        AndValidator(
+                    listOf(
+                        AndValidator(
                             listOf(
                                 VerticalValidator(),
                                 VerticalObstacleValidator(),
                                 CantMoveBackValidator(),
                                 EmptySquareValidator(),
-                                StepDependingOfAmountOfMovesValidator(0, 2, PieceName.PAWN),
+                                MoveQuantityValidator(0),
+                                StepValidator(2),
                                 InsideBoardValidator()
                             )
-                        ),                        AndValidator(
+                        ),
+                        AndValidator(
                             listOf(
                                 VerticalValidator(),
                                 VerticalObstacleValidator(),
@@ -46,7 +50,8 @@ class ClassicChessRules : RulesFactory {
                                 StepValidator(1),
                                 InsideBoardValidator()
                             )
-                        ),                        AndValidator(
+                        ),
+                        AndValidator(
                             listOf(
                                 DiagonalValidator(),
                                 StepValidator(1),

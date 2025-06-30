@@ -56,7 +56,7 @@ class CheckersGameFactory(
         )
     }
 
-    override fun assignRules(board: edu.austral.dissis.common.board.Board): Map<Piece, AndValidator> {
+    private fun assignRules(board: edu.austral.dissis.common.board.Board): Map<Piece, AndValidator> {
         val validatorsMap = mutableMapOf<Piece, AndValidator>()
         val pieces = board.pieces.values.toList()
 
