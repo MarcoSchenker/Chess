@@ -66,8 +66,22 @@ class GeneralEngine(private val gameFactory: GameFactory) : GameEngine {
                 getNewGameState()
             }
             is FinishedGame -> {
-                val winner = if (result.winner == EnginePlayerColor.WHITE) PlayerColor.WHITE else PlayerColor.BLACK
-                GameOver(winner)
+                game = result.newGameResult
+
+                val newCurrentPlayer = if (currentPlayer == PlayerColor.WHITE) PlayerColor.BLACK else PlayerColor.WHITE
+                val newPieces = gameAdapter.convertPieces(game)
+
+                val newGameState = GameState(newCurrentPlayer, newPieces)
+
+                // Update UI state
+                if (currentStateIndex < gameStates.size - 1) {
+                    gameStates = gameStates.subList(0, currentStateIndex + 1)
+                }
+                gameStates.add(newGameState)
+                currentStateIndex++
+
+                getNewGameState()
+                GameOver(currentPlayer)
             }
             is SameMoveResult -> InvalidMove(result.error)
             else -> InvalidMove("Unknown error occurred")

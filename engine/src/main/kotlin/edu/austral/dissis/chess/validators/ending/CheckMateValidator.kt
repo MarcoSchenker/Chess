@@ -24,7 +24,7 @@ class CheckMateValidator : EndGameValidator {
         
         // Verificar si el jugador actual está en jaque mate (no puede mover)
         if (isInCheckmate(game.board, currentPlayer, game)) {
-            return FinishedGame(opponent) // El oponente gana
+            return FinishedGame(opponent, game) // El oponente gana
         }
         
         // Si no hay jaque mate del jugador actual, el juego continúa

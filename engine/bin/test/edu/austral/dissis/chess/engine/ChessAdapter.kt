@@ -14,11 +14,11 @@ import edu.austral.dissis.ui.ClassicChessEngine
 class ChessAdapter {
 
     fun adaptPosition(testPosition: TestPosition): EnginePosition {
-        return EnginePosition(Column(testPosition.row), Row(testPosition.col))
+        return EnginePosition(Column(testPosition.col), Row(testPosition.row))
     }
 
     fun adaptPositionToGui(testPosition: TestPosition): Position {
-        return Position(testPosition.col, testPosition.row)
+        return Position(testPosition.row, testPosition.col)
     }
 
     fun convertTestBoardToEngineBoard(testBoard: TestBoard): Board {
@@ -26,7 +26,8 @@ class ChessAdapter {
 
         for ((testPos, testPiece) in testBoard.pieces) {
             val position = adaptPosition(testPos)
-            val playerColor = if (testPiece.playerColorSymbol == 'W') EnginePlayerColor.WHITE else EnginePlayerColor.BLACK
+            val playerColor = if (testPiece.playerColorSymbol == 'W') EnginePlayerColor.WHITE
+            else EnginePlayerColor.BLACK
 
             val pieceType = when (testPiece.pieceTypeSymbol) {
                 'P' -> PieceName.PAWN
@@ -61,7 +62,7 @@ class ChessAdapter {
         val testPieces = mutableMapOf<TestPosition, TestPiece>()
 
         for (piece in pieces) {
-            val testPosition = TestPosition(piece.position.row, piece.position.column)
+            val testPosition = TestPosition(piece.position.column, piece.position.row)
 
             val pieceTypeStr = piece.pieceId.split("_")[0]
             val pieceType = when (pieceTypeStr) {

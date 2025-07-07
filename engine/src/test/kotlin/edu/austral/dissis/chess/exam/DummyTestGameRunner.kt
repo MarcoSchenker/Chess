@@ -7,6 +7,8 @@ import edu.austral.dissis.chess.test.TestPiece
 import edu.austral.dissis.chess.test.TestPosition
 import edu.austral.dissis.chess.test.TestSize
 import edu.austral.dissis.chess.test.game.*
+import edu.austral.dissis.common.game.Game
+import edu.austral.dissis.common.game.result.GameResult
 import edu.austral.dissis.ui.ClassicChessEngine
 
 class DummyTestGameRunner : TestGameRunner {
@@ -42,7 +44,7 @@ class DummyTestGameRunner : TestGameRunner {
 
         // Convert the pieces from the engine to test pieces
         for (piece in currentState.pieces) {
-            val testPosition = TestPosition(piece.position.column, piece.position.row)
+            val testPosition = TestPosition(piece.position.row, piece.position.column)
             val pieceType = getPieceCode(piece)
             val pieceColor = if (piece.color == PlayerColor.WHITE) 'W' else 'B'
             val testPiece = TestPiece(pieceType, pieceColor)
@@ -51,7 +53,23 @@ class DummyTestGameRunner : TestGameRunner {
 
         return TestBoard(TestSize(8, 8), testPieces)
     }
-
+//    private fun getResultBoard(result : MoveResult) : TestBoard {
+//        val currentState = result.getBoard()
+//
+//        val testPieces = mutableMapOf<TestPosition, TestPiece>()
+//
+//        // Convert the pieces from the engine to test pieces
+//        for (piece in currentState.pieces) {
+//            val testPosition = TestPosition(piece.position.row, piece.position.column)
+//            val pieceType = getPieceCode(piece)
+//            val pieceColor = if (piece.color == PlayerColor.WHITE) 'W' else 'B'
+//            val testPiece = TestPiece(pieceType, pieceColor)
+//            testPieces[testPosition] = testPiece
+//        }
+//
+//        return TestBoard(TestSize(8, 8), testPieces)
+//
+//    }
     override fun redo(): TestMoveResult {
         return try {
             engine.redo()

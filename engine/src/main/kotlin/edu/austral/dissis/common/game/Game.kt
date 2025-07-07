@@ -44,7 +44,8 @@ class Game(
                 val newGame = mover.move(this, movement)
 
                 if (newGame.endGameValidators.any { it.validate(movement, newGame) is FinishedGame }) {
-                    return FinishedGame(newGame.turn.oppositeColor())
+                    println(newGame.board)
+                    return FinishedGame(newGame.turn.oppositeColor(), newGame)
                 }
 
                 return NextMoveResult(newGame)

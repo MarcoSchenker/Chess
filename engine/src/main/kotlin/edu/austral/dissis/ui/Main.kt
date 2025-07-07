@@ -10,7 +10,7 @@ import javafx.stage.Stage
 
 
 fun main() {
-    launch(CheckersGameApplication::class.java)
+    launch(ChessGameApplication::class.java)
 }
 
 class ChessGameApplication : Application() {

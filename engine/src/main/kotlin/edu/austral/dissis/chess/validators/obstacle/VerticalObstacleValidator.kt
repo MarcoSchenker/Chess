@@ -17,7 +17,7 @@ class VerticalObstacleValidator : Validator {
 
         // Check if movement is vertical
         if (from.col.value != to.col.value) {
-            return Valid() // Not a vertical move, so no obstacle check needed
+            return Valid()
         }
 
         // Determine direction (up or down)

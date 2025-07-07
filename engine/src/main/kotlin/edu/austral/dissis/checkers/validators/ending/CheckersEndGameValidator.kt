@@ -18,8 +18,8 @@ class CheckersEndGameValidator : EndGameValidator {
         val board = game.board
 
         // Chequear si un color ha ganado por captura de todas las piezas del oponente
-        if (board.getBlackPieces().isEmpty()) return FinishedGame(PlayerColor.WHITE)
-        if (board.getWhitePieces().isEmpty()) return FinishedGame(PlayerColor.BLACK)
+        if (board.getBlackPieces().isEmpty()) return FinishedGame(PlayerColor.WHITE, game)
+        if (board.getWhitePieces().isEmpty()) return FinishedGame(PlayerColor.BLACK, game)
 
         // Check si el jugador actual no tiene movimientos válidos
         val currentPlayer = game.turn.currentColorTurn()
@@ -34,7 +34,7 @@ class CheckersEndGameValidator : EndGameValidator {
         }
 
         if (!hasValidMoves) {
-            return FinishedGame(game.turn.oppositeColor())
+            return FinishedGame(game.turn.oppositeColor(), game)
         }
         return NextMoveResult(game)
     }

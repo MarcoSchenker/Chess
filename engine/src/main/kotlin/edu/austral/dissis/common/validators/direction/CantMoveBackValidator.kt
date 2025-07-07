@@ -17,7 +17,7 @@ class CantMoveBackValidator : Validator {
     }
 
 
-    private fun movesUp(movement: Movement) = movement.from.row.value > movement.to.row.value
+    private fun movesUp(movement: Movement) = movement.from.row.value < movement.to.row.value
 
-    private fun movesDown(movement: Movement) = movement.from.row.value < movement.to.row.value
+    private fun movesDown(movement: Movement) = movement.from.row.value > movement.to.row.value
 }
